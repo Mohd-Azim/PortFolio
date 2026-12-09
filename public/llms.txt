@@ -1,37 +1,21 @@
 # Mohd Azim — Senior Software Engineer
 
-> Senior Software Engineer at Quesscorp, working as a backend developer on the E-KYC project for Airtel Payments Bank at its Gurugram client location.
+> Senior Software Engineer at Quesscorp, working at the Airtel Payments Bank client location in Gurugram on Technical Onboarding and CKYC systems.
 
 ## About
 
-Mohd Azim is a Senior Software Engineer at Quesscorp, currently working on the E-KYC backend project for Airtel Payments Bank in Gurugram. He previously built production systems at Paytm and enterprise commodity-trading solutions at Publicis Sapient.
-
-He led a zero-downtime Java 1.6 → Java 21 modernization of a 15-year-old enterprise codebase, and built internal AI tools using Spring AI and LangChain4j. Before Paytm, he worked at Publicis Sapient building enterprise commodity-trading solutions on Openlink Endur for global clients.
-
-## Primary Skills
-
-- **Programming Languages**: Java (95%), Python (85%), SQL (90%), JavaScript, TypeScript
-- **Backend Frameworks**: Spring Boot, Spring Security, Spring Data JPA, Hibernate, REST APIs, Microservices
-- **Messaging & Data**: Apache Kafka, Redis, MySQL, PostgreSQL, SQL Server
-- **Cloud & DevOps**: AWS (EC2, S3), GitHub Actions, Jenkins, Azure DevOps, Docker, SonarQube, Grafana
-- **AI Engineering**: Spring AI, LangChain4j, RAG Pipelines, LLM Integration
-
-## Key Projects
-
-1. **High-Scale Subscription & Billing Platform** (Paytm, Production) — Distributed Spring Boot backend for subscription lifecycle and multi-channel billing serving 27M+ users.
-2. **Operational Incident Intelligence Service** (Paytm, Internal) — Spring AI + LangChain4j RAG retrieval service reducing MTTR on billing-critical incidents.
-3. **Agentic Java Backend Service** (Personal) — Spring Boot 3 GenAI service with tool-calling, RAG, and agentic task-execution patterns.
+Mohd Azim is a Senior Software Engineer and Java backend developer specializing in Spring Boot 3 and 4, microservices, fintech onboarding, CKYC, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, IAM, ARCON, PAM, Apache Kafka, Redis, Spring AI, and LangChain4j.
 
 ## Blog Posts / Technical Writing
 
-- Spring transaction propagation guide: https://mohdazim.vercel.app/blog/spring-transaction-propagation/
-- "Understanding Retrieval-Augmented Generation (RAG) in Spring Boot"
-- "Architecting Event-Driven Systems with Apache Kafka"
-- "Modern Backend Modernization: Migrating from Java 8 to Java 21"
-- "Distributed Caching Strategies: Redis vs. Database Queries"
-- "Securing Microservices: JWT, Spring Security, and Rate Limiting"
-- "Implementing SAGA Pattern for Distributed Transaction Management"
-- "Spring @Transactional Propagation: What to Use and When"
+- [Spring Boot 3 Fintech: Idempotent Payment APIs](https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/) — Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.
+- [Spring @Transactional Propagation: What to Use and When](https://mohdazim.vercel.app/blog/spring-transaction-propagation/) — What happens when one Spring service calls another? Here is how the propagation options handle that, and the cases where each one is useful.
+- [Understanding Retrieval-Augmented Generation (RAG) in Spring Boot](https://mohdazim.vercel.app/blog/rag-spring-boot/) — Learn how to build intelligent, context-aware enterprise search tools using Spring AI and LangChain4j vector pipelines.
+- [Architecting Event-Driven Systems with Apache Kafka](https://mohdazim.vercel.app/blog/event-driven-kafka/) — A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.
+- [Modern Backend Modernization: Migrating from Java 8 to Java 21](https://mohdazim.vercel.app/blog/java-21-modernization/) — Key highlights, compiler enhancements, and real-world migration patterns when upgrading enterprise applications.
+- [Distributed Caching Strategies: Redis vs. Database Queries](https://mohdazim.vercel.app/blog/redis-caching-strategies/) — How to design low-latency systems by integrating Redis cache clusters and avoiding DB bottleneck failures.
+- [Securing Microservices: JWT, Spring Security, and Rate Limiting](https://mohdazim.vercel.app/blog/microservice-security/) — Hardening enterprise endpoints against credential stuffing, injection attacks, and DDoS spikes.
+- [Implementing SAGA Pattern for Distributed Transaction Management](https://mohdazim.vercel.app/blog/saga-distributed-transactions/) — How to maintain eventual consistency across decoupled microservice databases without locking resources.
 
 ## Contact & Social
 
@@ -41,8 +25,7 @@ He led a zero-downtime Java 1.6 → Java 21 modernization of a 15-year-old enter
 - **GitHub**: https://github.com/Mohd-Azim
 - **Website**: https://mohdazim.vercel.app/
 - **Location**: Delhi, India
-- **Current role**: Senior Software Engineer at Quesscorp, E-KYC backend developer for Airtel Payments Bank
 
 ## Keywords
 
-Senior Software Engineer, E-KYC backend developer, Airtel Payments Bank, Quesscorp, Spring Boot Developer, Microservices Architect, Apache Kafka, Java 21, Spring AI, LangChain4j, RAG Pipeline, LLM Integration, AI-augmented backend, REST API design, Distributed Systems, Event-Driven Architecture, Redis caching, AWS EC2, JWT security, Spring Security, OAuth2, Docker, GitHub Actions, CI/CD, DevOps, Paytm engineer, Indian software engineer, backend developer India, enterprise Java developer, Java Spring Boot portfolio
+Senior Software Engineer, Java backend engineer, Spring Boot 3, Spring Boot 4, fintech APIs, Technical Onboarding, CKYC, payment systems, microservices, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, AWS IAM, ARCON, PAM, Apache Kafka, distributed systems, Redis caching, Spring Security, JWT, OAuth2, Java 21

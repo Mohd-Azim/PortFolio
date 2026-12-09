@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <title>Spring Boot 3 Fintech: Idempotent Payment APIs | Mohd Azim</title>
+    <meta name="description" content="Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.">
+    <link rel="canonical" href="https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/">
+    <meta property="og:title" content="Spring Boot 3 Fintech: Idempotent Payment APIs">
+    <meta property="og:description" content="Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.">
+    <meta property="og:site_name" content="Mohd Azim">
+    <meta property="og:image" content="https://mohdazim.vercel.app/og-image.svg">
+    <meta property="article:published_time" content="2026-12-09T00:00:00.000Z">
+    <meta property="article:author" content="https://mohdazim.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Spring Boot 3 Fintech: Idempotent Payment APIs">
+    <meta name="twitter:description" content="Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.">
+    <meta name="twitter:image" content="https://mohdazim.vercel.app/og-image.svg">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/","mainEntityOfPage":{"@type":"WebPage","@id":"https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/"},"headline":"Spring Boot 3 Fintech: Idempotent Payment APIs","description":"Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.","datePublished":"2026-12-09T00:00:00.000Z","dateModified":"2026-12-09T00:00:00.000Z","author":{"@type":"Person","@id":"https://mohdazim.vercel.app/#person","name":"Mohd Azim","url":"https://mohdazim.vercel.app/"},"articleSection":"Fintech","inLanguage":"en-IN"}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #1a1e25; background: #f2efe8; }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; scroll-padding-top: 8rem; }
+      body { margin: 0; color: #1a1e25; background: #f2efe8; line-height: 1.75; }
+      a { color: #e25d12; }
+      .site-header { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #c9c1b4; background: rgb(242 239 232 / 94%); backdrop-filter: blur(16px); }
+      .nav-shell { width: min(100% - 2rem, 1200px); min-height: 4.5rem; margin-inline: auto; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .25rem 1rem; padding-block: .5rem; }
+      .brand { color: #1a1e25; text-decoration: none; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .9rem; font-weight: 500; white-space: nowrap; }
+      .section-nav { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 1.25rem; overflow-x: auto; padding: .35rem 0 .6rem; white-space: nowrap; scrollbar-width: none; }
+      .section-nav::-webkit-scrollbar { display: none; }
+      .section-nav a { color: #625e57; font-size: .8rem; text-decoration: none; transition: color .2s; }
+      .section-nav a:hover, .section-nav a:focus-visible { color: #e25d12; }
+      .back-link { justify-self: end; border: 1px solid #e25d12; border-radius: .25rem; padding: .45rem .7rem; color: #a63e08; font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
+      .back-link:hover, .back-link:focus-visible { color: #fffaf3; background: #e25d12; }
+      main, footer { width: min(100% - 2rem, 760px); margin-inline: auto; }
+      main { padding-block: 2rem 4rem; }
+      nav[aria-label="Breadcrumb"] { margin-bottom: 2rem; color: #625e57; font-size: .9rem; }
+      nav[aria-label="Breadcrumb"] a { text-decoration: none; }
+      .eyebrow, .meta { color: #625e57; font-size: .9rem; }
+      h1, h2, h3, h4 { font-family: "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+      h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.15; margin: .5rem 0 1rem; text-wrap: balance; }
+      .excerpt { color: #494640; font-size: 1.15rem; }
+      article { margin-top: 2.5rem; }
+      article h2 { font-size: 1.5rem; line-height: 1.35; margin: 2rem 0 .75rem; scroll-margin-top: 8rem; }
+      article h3, article h4 { line-height: 1.4; margin-top: 1.75rem; scroll-margin-top: 8rem; }
+      article p, article li { color: #1a1e25; }
+      article li { margin-block: .5rem; }
+      pre { overflow-x: auto; padding: 1rem; border: 1px solid #c9c1b4; border-radius: .25rem; background: #e8e2d7; color: #1a1e25; }
+      code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      footer { border-top: 1px solid #c9c1b4; padding-block: 1.5rem 2rem; color: #494640; }
+      footer a { text-decoration: none; }
+      @media (min-width: 900px) {
+        .nav-shell { display: flex; gap: 1.5rem; }
+        .section-nav { flex: 1; justify-content: center; gap: clamp(.6rem, 1.5vw, 1.25rem); overflow: visible; padding: 0; }
+        .section-nav a { font-size: .78rem; }
+      }
+      @media (max-width: 480px) {
+        .nav-shell, main, footer { width: min(100% - 1.5rem, 760px); }
+        .brand { font-size: .8rem; }
+        .back-link { padding: .4rem .55rem; font-size: .75rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="nav-shell">
+        <a class="brand" href="/">Mohd Azim <span aria-hidden="true">·</span> Portfolio</a>
+        <nav class="section-nav" aria-label="Portfolio sections">
+          <a href="/#about">About</a>
+          <a href="/#skills">Skills</a>
+          <a href="/#system-design">System Design</a>
+          <a href="/#experience">Experience</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#blog">Blog</a>
+          <a href="/#education">Education</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <a class="back-link" href="/">&larr; Back to portfolio</a>
+      </div>
+    </header>
+    <main>
+      <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/#blog">Articles</a> / Spring Boot 3 Fintech: Idempotent Payment APIs</nav>
+      <article>
+        <header>
+          <p class="eyebrow">Fintech</p>
+          <h1>Spring Boot 3 Fintech: Idempotent Payment APIs</h1>
+          <p class="excerpt">Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.</p>
+          <p class="meta">By <a href="/">Mohd Azim</a> · <time datetime="2026-12-09">9 December 2026</time> · 9 min read</p>
+        </header>
+        <p>A retry that is handled twice can charge a customer twice. This is one of the most common failure modes in payment, wallet, and checkout systems. Idempotency gives an API the guarantee that repeated requests with the same key produce the same business result.</p>
+<h2>What Idempotency Means</h2>
+<p>An idempotent operation can be repeated without changing the result beyond the first successful application. The HTTP response may be different if a replay arrives while the original request is still processing, but the financial state must not change.</p>
+<p>For example, transferring 500 rupees should move money once even when the client retries the request after a timeout. A client-generated idempotency key identifies the logical operation, not the HTTP method or an individual transport attempt.</p>
+<h2>Recommended Request Contract</h2>
+<p>Clients should send an Idempotency-Key header with a high-entropy value. The API should reject missing, malformed, reused, or conflicting keys clearly.</p>
+<p>```http POST /api/v1/payments Idempotency-Key: pay_01JFX9M7F2H6V3XK Content-Type: application/json</p>
+<p>{ &quot;orderId&quot;: &quot;ORD-10421&quot;, &quot;amountMinor&quot;: 5000, &quot;currency&quot;: &quot;INR&quot; } ```</p>
+<p>A key should be scoped to the merchant, authenticated account, or tenant and reused only for the same operation payload. The server must verify the business request hash before replaying a stored response.</p>
+<h2>Spring Boot 3 Implementation Pattern</h2>
+<p>The transaction can be coordinated with a Redis lock for fast concurrency control, but Redis alone should not be the source of truth. Persist a unique idempotency key in the payment database and use a unique constraint as the final invariant.</p>
+<p>```java @Transactional public PaymentResponse createPayment(PaymentCommand command) { IdempotencyRecord existing = idempotencyRepository.findByTenantAndKey( command.tenantId(), command.idempotencyKey());</p>
+<p>if (existing != null) { if (!existing.requestHash().equals(command.requestHash())) { throw new IdempotencyConflictException(); } return existing.cachedResponse(); }</p>
+<p>Payment payment = paymentService.capture(command);</p>
+<p>try { idempotencyRepository.saveAndFlush( IdempotencyRecord.success( command.tenantId(), command.idempotencyKey(), command.requestHash(), payment.response())); } catch (DataIntegrityViolationException ex) { return handleConcurrentReplay(command); }</p>
+<p>return payment.response(); } ```</p>
+<p>The key should be marked started before an external provider call. If the process crashes, a replay must remain safe; check the payment provider&#39;s status or preserve an outbox of side-effect operations rather than assuming that the provider did not receive the first request.</p>
+<h2>Use a Database Constraint</h2>
+<p>A table such as idempotency_keys should include tenant_id, idempotency_key, request_hash, status, response_body, and expiry fields. Add a unique index on tenant_id and idempotency_key.</p>
+<pre><code>CREATE UNIQUE INDEX uk_idempotency_tenant_key
+ON idempotency_keys (tenant_id, idempotency_key);</code></pre>
+<p>This unique constraint protects the system even when two application instances receive the replay at the same time. A distributed Redis lock can reduce database load, but the database remains the authoritative boundary.</p>
+<h2>Handle the Fintech Failure Window</h2>
+<p>The hardest cases happen after the database commit and before an external response is received:</p>
+<ul><li>The provider call timed out, but the provider accepted the charge.</li><li>The application restarted during the provider call.</li><li>A Kafka event was published, and then the local transaction rolled back.</li><li>A client retries after receiving HTTP 503 instead of HTTP 201.</li></ul>
+<p>Use provider idempotency keys, status polling, and reconciliation jobs. Store provider operation identifiers and reconcile uncertain payments. For event delivery, use the transactional outbox pattern so domain changes and outgoing events are committed together.</p>
+<h2>Response and Error Rules</h2>
+<p>A replay should normally return the original success response or the original business error. Do not cache generic infrastructure errors such as database outage, gateway timeout, or service unavailable when no confirmed result exists.</p>
+<p>Status 409 is appropriate for an existing key with a different payload. Status 422 can represent an invalid or expired idempotency key. HTTP 202 is useful while a payment is confirmed asynchronously, with a status endpoint for polling.</p>
+<h2>Operational Checklist</h2>
+<ul><li>Generate a key once per logical operation on the client.</li><li>Scope keys by tenant and authentication identity.</li><li>Hash the payload and reject key/payload mismatches.</li><li>Use a unique database constraint and persistent replay records.</li><li>Set a suitable retention period and clean up expired records securely.</li><li>Encrypt response records if they contain regulated personal or financial data.</li><li>Measure replay frequency, uncertain payments, and reconciliation latency.</li></ul>
+<p>Idempotency is not a cache. It is a transactional and operational contract that protects money movement across retries, crashes, provider failures, and concurrent requests.</p>
+      </article>
+    </main>
+    <footer>
+      <p>Written by Mohd Azim, Senior Software Engineer.</p>
+      <p><a href="/#blog">More articles</a> · <a href="/#contact">Contact</a> · <a href="https://www.linkedin.com/in/mohd-azim-922373204" rel="me noopener noreferrer">LinkedIn</a></p>
+    </footer>
+  </body>
+</html>

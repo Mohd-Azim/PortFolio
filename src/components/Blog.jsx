@@ -18,7 +18,7 @@ export default function Blog() {
   }
 
   return (
-    <section id="blog" className="relative z-10 py-24 bg-secondary/15">
+    <section id="blog" className="relative z-10 py-24 bg-secondary/15 scroll-mt-16">
       <div className="section-container">
         
         {/* Header with Slider Controls */}

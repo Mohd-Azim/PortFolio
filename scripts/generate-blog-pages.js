@@ -157,7 +157,7 @@ for (const post of blogData) {
       nav[aria-label="Breadcrumb"] a { text-decoration: none; }
       .eyebrow, .meta { color: #625e57; font-size: .9rem; }
       h1, h2, h3, h4 { font-family: "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
-      h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.15; margin: .5rem 0 1rem; }
+      h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.15; margin: .5rem 0 1rem; text-wrap: balance; }
       .excerpt { color: #494640; font-size: 1.15rem; }
       article { margin-top: 2.5rem; }
       article h2 { font-size: 1.5rem; line-height: 1.35; margin: 2rem 0 .75rem; scroll-margin-top: 8rem; }
@@ -215,4 +215,35 @@ for (const post of blogData) {
   await fs.writeFile(path.join(outputDir, 'index.html'), html, 'utf8')
 }
 
-console.log(`Generated ${blogData.length} standalone blog pages`)
+const llmsContent = `# Mohd Azim — Senior Software Engineer
+
+> Senior Software Engineer at Quesscorp, working at the Airtel Payments Bank client location in Gurugram on Technical Onboarding and CKYC systems.
+
+## About
+
+Mohd Azim is a Senior Software Engineer and Java backend developer specializing in Spring Boot 3 and 4, microservices, fintech onboarding, CKYC, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, IAM, ARCON, PAM, Apache Kafka, Redis, Spring AI, and LangChain4j.
+
+## Blog Posts / Technical Writing
+
+${blogData
+  .sort((a, b) => new Date(b.date) - new Date(a.date))
+  .map((post) => `- [${post.title}](${siteUrl}/blog/${post.id}/) — ${post.excerpt}`)
+  .join('\n')}
+
+## Contact & Social
+
+- **Email**: mohdazim6309@gmail.com
+- **LinkedIn**: https://www.linkedin.com/in/mohd-azim-922373204
+- **LeetCode**: https://leetcode.com/u/azimsheikh/
+- **GitHub**: https://github.com/Mohd-Azim
+- **Website**: ${siteUrl}/
+- **Location**: Delhi, India
+
+## Keywords
+
+Senior Software Engineer, Java backend engineer, Spring Boot 3, Spring Boot 4, fintech APIs, Technical Onboarding, CKYC, payment systems, microservices, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, AWS IAM, ARCON, PAM, Apache Kafka, distributed systems, Redis caching, Spring Security, JWT, OAuth2, Java 21
+`
+
+await fs.writeFile(path.join(publicDir, 'llms.txt'), llmsContent, 'utf8')
+
+console.log(`Generated ${blogData.length} standalone blog pages and llms.txt`)

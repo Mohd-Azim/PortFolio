@@ -8,7 +8,7 @@ export default function Chatbot() {
   const [messages, setMessages] = useState([
     {
       sender: 'bot',
-      text: "Hi there! 👋 I'm Azim's Bot Assistant. Ask me about my E-KYC work at Airtel Payments Bank, tech stack, past experience, or how to get in touch!"
+      text: "Hi there! 👋 I'm Azim's Bot Assistant. Ask me about Technical Onboarding and CKYC at Airtel Payments Bank, my Spring Boot and cloud stack, past experience, or how to get in touch!"
     }
   ])
   const [isTyping, setIsTyping] = useState(false)

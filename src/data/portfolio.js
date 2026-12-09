@@ -10,11 +10,11 @@ export const portfolio = {
     fullName: 'Mohd Azim',
     role: 'Senior Software Engineer',
     tagline:
-      'Senior Software Engineer building reliable backend systems with Java and Spring Boot. Currently developing E-KYC services for Airtel Payments Bank.',
+      'Senior Software Engineer building secure fintech onboarding systems with Java and Spring Boot. Currently working on Technical Onboarding and CKYC for Airtel Payments Bank.',
     summary:
-      "Senior Software Engineer at Quesscorp, working from the Airtel Payments Bank client location in Gurugram as a backend developer on the E-KYC project. Previously built enterprise Java systems at Paytm and Publicis Sapient, including high-throughput billing platforms and commodity-trading solutions.",
+      "Senior Software Engineer at Quesscorp, working at the Airtel Payments Bank client location in Gurugram on Technical Onboarding and CKYC systems. Experienced in Spring Boot 3 and 4 microservices, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, IAM, ARCON, and PAM.",
     about:
-      "I'm a Senior Software Engineer specializing in backend development with Java, Spring Boot, REST APIs, and microservices. At Quesscorp, I work on the E-KYC project for Airtel Payments Bank in Gurugram.",
+      "I'm a Senior Software Engineer specializing in secure Java backend development, Spring Boot microservices, fintech onboarding, API gateways, and cloud infrastructure. At Quesscorp, I work on Technical Onboarding and CKYC for Airtel Payments Bank in Gurugram.",
     domains:
       'telecom billing, enterprise trading, AI-augmented backends and subscription platforms',
     email: 'mohdazim6309@gmail.com',
@@ -26,7 +26,7 @@ export const portfolio = {
     github: 'https://github.com/Mohd-Azim',
     githubHandle: '@Mohd-Azim',
     availability: 'Senior Software Engineer at Quesscorp',
-    openTo: 'Backend developer on the E-KYC project for Airtel Payments Bank',
+    openTo: 'Fintech and secure Spring Boot microservices work for Airtel Payments Bank',
   },
   hero: {
     codeSnippet: {
@@ -77,6 +77,8 @@ export const portfolio = {
       items: [
         { name: 'Apache Kafka', level: 88 },
         { name: 'Redis', level: 85 },
+        { name: 'Aerospike', level: 82 },
+        { name: 'Elasticsearch', level: 82 },
         { name: 'MySQL', level: 90 },
         { name: 'PostgreSQL', level: 88 },
         { name: 'SQL Server', level: 82 },
@@ -85,13 +87,28 @@ export const portfolio = {
     {
       category: 'Cloud & DevOps',
       items: [
-        { name: 'AWS (EC2, S3)', level: 80 },
+        { name: 'AWS ECS', level: 82 },
+        { name: 'AWS IAM', level: 82 },
+        { name: 'AWS EC2 / S3', level: 80 },
         { name: 'GitHub Actions', level: 88 },
         { name: 'Jenkins', level: 82 },
         { name: 'Azure DevOps', level: 78 },
         { name: 'Docker', level: 75 },
         { name: 'SonarQube', level: 80 },
+        { name: 'NGINX', level: 78 },
+        { name: 'Kong', level: 82 },
         { name: 'Grafana', level: 75 },
+        { name: 'Kibana', level: 82 },
+        { name: 'Micrometer', level: 84 },
+      ],
+    },
+    {
+      category: 'Security & Privileged Access',
+      items: [
+        { name: 'ARCON', level: 80 },
+        { name: 'PAM', level: 80 },
+        { name: 'Spring Security', level: 88 },
+        { name: 'OAuth2 / JWT', level: 85 },
       ],
     },
     {
@@ -119,8 +136,11 @@ export const portfolio = {
       period: 'Nov 2026 – Present',
       location: 'Airtel Payments Bank, Gurugram',
       highlights: [
-        'Developing backend services for the E-KYC project at the Airtel Payments Bank client location.',
-        'Building and maintaining backend functionality using Java and Spring Boot.',
+        'Building secure backend services for Technical Onboarding and CKYC at the Airtel Payments Bank client location.',
+        'Developing Spring Boot 3 and 4 microservices for customer onboarding, verification, and CKYC workflows.',
+        'Using NGINX and Kong for API routing and gateway security, with AWS ECS and IAM for cloud deployment and access control.',
+        'Integrating Elasticsearch and Aerospike for search and low-latency data access, and monitoring services with Grafana, Kibana, and Micrometer.',
+        'Working with centralized logging, ARCON, and PAM controls to support secure enterprise operations.',
       ],
     },
     {
@@ -161,6 +181,23 @@ export const portfolio = {
     },
   ],
   projects: [
+    {
+      title: 'Technical Onboarding & CKYC Platform',
+      subtitle: 'Airtel Payments Bank · Quesscorp · Production',
+      description:
+        'Secure fintech onboarding platform for Airtel Payments Bank Technical Onboarding and CKYC workflows. Built with Spring Boot 3 and 4 microservices, Kong and NGINX API infrastructure, Elasticsearch and Aerospike data integrations, AWS ECS and IAM deployment, and observability through Grafana, Kibana, Micrometer, and centralized logging.',
+      techStack: ['Java', 'Spring Boot 3/4', 'Microservices', 'Elasticsearch', 'Aerospike', 'NGINX', 'Kong', 'AWS ECS', 'AWS IAM', 'Grafana', 'Kibana', 'Micrometer', 'ARCON', 'PAM'],
+      features: [
+        'Customer Onboarding',
+        'CKYC Workflows',
+        'API Gateway Security',
+        'Low-latency Data Access',
+        'Centralized Logging',
+        'Cloud Deployment',
+      ],
+      gradient: 'from-primary to-cyan-500',
+      links: { code: null, live: null },
+    },
     {
       title: 'High-Scale Subscription & Billing Platform',
       subtitle: 'Paytm · Production',
@@ -227,11 +264,21 @@ export const portfolio = {
   techStack: [
     'Java',
     'Spring Boot',
+    'Spring Boot 3/4',
     'Kafka',
     'Redis',
+    'Aerospike',
+    'Elasticsearch',
+    'Micrometer',
+    'Grafana',
+    'Kibana',
+    'NGINX',
+    'Kong',
     'MySQL',
     'PostgreSQL',
     'AWS',
+    'AWS ECS',
+    'AWS IAM',
     'Docker',
     'GitHub Actions',
     'Spring AI',

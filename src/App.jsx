@@ -12,8 +12,24 @@ import Chatbot from './components/Chatbot'
 import SystemDesign from './components/SystemDesign'
 import Blog from './components/Blog'
 import CustomCursor from './components/CustomCursor'
+import { useEffect } from 'react'
 
 export default function App() {
+  useEffect(() => {
+    const scrollToHash = () => {
+      if (!window.location.hash) return
+
+      window.requestAnimationFrame(() => {
+        const target = document.querySelector(window.location.hash)
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
+
+    scrollToHash()
+    window.addEventListener('hashchange', scrollToHash)
+    return () => window.removeEventListener('hashchange', scrollToHash)
+  }, [])
+
   return (
     <>
       <CustomCursor />

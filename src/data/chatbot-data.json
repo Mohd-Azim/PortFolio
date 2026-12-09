@@ -3,13 +3,13 @@
     "id": "stack",
     "label": "Programming Stack",
     "question": "What is your main programming stack?",
-    "answer": "My core stack includes Java (up to Java 21), Spring Boot, Microservices architecture, Kafka, Redis, SQL (MySQL, PostgreSQL), and cloud services like AWS (EC2, S3, ECS). I also write Python scripts and have working knowledge of JavaScript and React."
+    "answer": "My core stack includes Java, Spring Boot 3 and 4, Microservices, Kafka, Redis, Aerospike, Elasticsearch, SQL, NGINX, Kong, AWS ECS and IAM. I also use Micrometer, Grafana, Kibana, centralized logging, ARCON, and PAM for secure fintech operations."
   },
   {
     "id": "skills",
     "label": "Technical Skills",
     "question": "What are your core technical skills?",
-    "answer": "My core skills are Java (Backend Dev), Spring Boot, Spring Security, Spring Data JPA, Microservices, Apache Kafka, Redis, SQL (MySQL, PostgreSQL), AWS, Docker, CI/CD, and GenAI engineering using Spring AI & LangChain4j."
+    "answer": "My core skills are Java, Spring Boot 3 and 4, Spring Security, Spring Data JPA, Microservices, Apache Kafka, Redis, Aerospike, Elasticsearch, NGINX, Kong, AWS ECS and IAM, Grafana, Kibana, Micrometer, centralized logging, ARCON, PAM, Docker, CI/CD, and Spring AI."
   },
   {
     "id": "education",
@@ -33,7 +33,7 @@
     "id": "current-role",
     "label": "Current Role",
     "question": "What are you working on now?",
-    "answer": "I am a Senior Software Engineer at Quesscorp, working as a backend developer on the E-KYC project for Airtel Payments Bank at the client location in Gurugram."
+    "answer": "I am a Senior Software Engineer at Quesscorp, working at the Airtel Payments Bank client location in Gurugram on Technical Onboarding and CKYC. I build Spring Boot 3 and 4 microservices and work with Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, IAM, ARCON, and PAM."
   },
   {
     "id": "contact",
