@@ -64,8 +64,12 @@ export const portfolio = {
       category: 'Backend',
       items: [
         { name: 'Spring Boot', level: 95 },
+        { name: 'Spring Cloud', level: 82 },
         { name: 'Spring Security', level: 88 },
         { name: 'Spring Data JPA', level: 90 },
+        { name: 'Cloud-managed environment variables', level: 80 },
+        { name: 'Spring configuration properties', level: 82 },
+        { name: 'Spring Boot application.properties', level: 85 },
         { name: 'Hibernate', level: 88 },
         { name: 'REST APIs', level: 95 },
         { name: 'Microservices', level: 92 },
