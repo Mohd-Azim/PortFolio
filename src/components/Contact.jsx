@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, Phone, MapPin, Link, Code2, Loader2, Send } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
-import { portfolio } from '../data/portfolio'
+import { getEmailComposeUrl, portfolio } from '../data/portfolio'
 
 export default function Contact() {
   const { personal } = portfolio
@@ -63,7 +63,7 @@ export default function Contact() {
   }
 
   const contactItems = [
-    { icon: Mail, label: 'Email', value: personal.email, href: `mailto:${personal.email}` },
+    { icon: Mail, label: 'Email', value: personal.email, href: getEmailComposeUrl(personal.email) },
     {
       icon: Phone,
       label: 'Phone',
@@ -116,8 +116,8 @@ export default function Contact() {
         <div className="mt-12 grid gap-8 lg:grid-cols-2">
           {/* ── Left: Contact info ── */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
             <h3 className="mb-6 font-semibold">Contact Information</h3>
@@ -154,7 +154,13 @@ export default function Contact() {
             {/* Direct email CTA */}
             <div className="mt-6">
               <a
-                href={`mailto:${personal.email}?subject=${encodeURIComponent('Reaching out')}&body=${encodeURIComponent('Hi Mohd,\n\nI came across your portfolio and would like to reach out about...\n\nBest,\n[Your name]')}`}
+                href={getEmailComposeUrl(
+                  personal.email,
+                  'Reaching out',
+                  'Hi Mohd,\n\nI came across your portfolio and would like to reach out about...\n\nBest,\n[Your name]'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded border border-primary/40 bg-primary/10 px-5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
               >
                 <Mail size={16} />
@@ -165,8 +171,8 @@ export default function Contact() {
 
           {/* ── Right: Custom Contact Form ── */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="glass-card p-6 sm:p-8"
           >
@@ -232,7 +238,7 @@ export default function Contact() {
                     name="company"
                     value={formData.company}
                     onChange={handleChange}
-                    placeholder="e.g. Paytm"
+                    placeholder="e.g. Java backend role"
                     className="w-full bg-background/50 border border-border/80 rounded px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all placeholder:text-muted-foreground/50 font-mono"
                   />
                 </div>

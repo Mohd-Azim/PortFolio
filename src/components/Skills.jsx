@@ -34,39 +34,18 @@ export default function Skills() {
               aria-label={`${group.category} skills`}
             >
               <h3 className="mb-4 font-semibold text-foreground">{group.category}</h3>
-              <div className="space-y-4">
+              <ul className="flex flex-wrap gap-2">
                 {group.items.map((skill) => (
-                  <div key={skill.name} itemScope itemType="https://schema.org/DefinedTerm">
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span className="text-muted-foreground" itemProp="name">
-                        {skill.name}
-                      </span>
-                      <span
-                        className="font-mono text-xs text-primary"
-                        aria-label={`${skill.level} percent proficiency`}
-                      >
-                        {skill.level}%
-                      </span>
-                    </div>
-                    <div
-                      className="h-1.5 overflow-hidden rounded-full bg-muted"
-                      role="progressbar"
-                      aria-valuenow={skill.level}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`${skill.name} proficiency: ${skill.level}%`}
-                    >
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${skill.level}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1, delay: 0.2 }}
-                        className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
-                      />
-                    </div>
-                  </div>
+                  <li
+                    key={skill.name}
+                    className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground"
+                    itemScope
+                    itemType="https://schema.org/DefinedTerm"
+                  >
+                    <span itemProp="name">{skill.name}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </motion.div>
           ))}
         </div>

@@ -20,8 +20,8 @@ export default function Education() {
             {portfolio.education.map((edu) => (
               <motion.div
                 key={edu.degree}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="glass-card flex gap-4 p-6"
               >
@@ -47,8 +47,8 @@ export default function Education() {
               {portfolio.certifications.map((cert, index) => (
                 <motion.div
                   key={cert.name}
-                  initial={{ opacity: 0, x: 20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
                   className="glass-card flex items-center justify-between p-4"

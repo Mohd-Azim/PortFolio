@@ -1,21 +1,21 @@
 # Mohd Azim — Senior Software Engineer
 
-> Senior Software Engineer at Quesscorp, working at the Airtel Payments Bank client location in Gurugram on Technical Onboarding and CKYC systems.
+> Senior Software Engineer at Quesscorp (client: Airtel Payment Bank), based in Delhi NCR, India.
 
 ## About
 
-Mohd Azim is a Senior Software Engineer and Java backend developer specializing in Spring Boot 3 and 4, microservices, fintech onboarding, CKYC, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, IAM, ARCON, PAM, Apache Kafka, Redis, Spring AI, and LangChain4j.
+Mohd Azim is a Senior Software Engineer and Java backend developer specializing in Java, Spring Boot, Kafka, Redis, microservices, fintech, and distributed systems.
 
 ## Blog Posts / Technical Writing
 
 - [Spring Boot 3 Fintech: Idempotent Payment APIs](https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/) — Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.
 - [Spring @Transactional Propagation: What to Use and When](https://mohdazim.vercel.app/blog/spring-transaction-propagation/) — What happens when one Spring service calls another? Here is how the propagation options handle that, and the cases where each one is useful.
 - [Understanding Retrieval-Augmented Generation (RAG) in Spring Boot](https://mohdazim.vercel.app/blog/rag-spring-boot/) — Learn how to build intelligent, context-aware enterprise search tools using Spring AI and LangChain4j vector pipelines.
-- [Architecting Event-Driven Systems with Apache Kafka](https://mohdazim.vercel.app/blog/event-driven-kafka/) — A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.
-- [Modern Backend Modernization: Migrating from Java 8 to Java 21](https://mohdazim.vercel.app/blog/java-21-modernization/) — Key highlights, compiler enhancements, and real-world migration patterns when upgrading enterprise applications.
+- [Architecting Event-Driven Systems with Apache Kafka](https://mohdazim.vercel.app/blog/event-driven-kafka/) — Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.
+- [Modern Backend Modernization: Migrating from Java 8 to Java 21](https://mohdazim.vercel.app/blog/java-21-modernization/) — A practical checklist for upgrading Java 8 applications to Java 21, including dependency checks, language features, and runtime validation.
 - [Distributed Caching Strategies: Redis vs. Database Queries](https://mohdazim.vercel.app/blog/redis-caching-strategies/) — How to design low-latency systems by integrating Redis cache clusters and avoiding DB bottleneck failures.
 - [Securing Microservices: JWT, Spring Security, and Rate Limiting](https://mohdazim.vercel.app/blog/microservice-security/) — Hardening enterprise endpoints against credential stuffing, injection attacks, and DDoS spikes.
-- [Implementing SAGA Pattern for Distributed Transaction Management](https://mohdazim.vercel.app/blog/saga-distributed-transactions/) — How to maintain eventual consistency across decoupled microservice databases without locking resources.
+- [Implementing SAGA Pattern for Distributed Transaction Management](https://mohdazim.vercel.app/blog/saga-distributed-transactions/) — How sagas coordinate local transactions and compensating actions across microservices to manage eventual consistency.
 
 ## Contact & Social
 
@@ -24,8 +24,4 @@ Mohd Azim is a Senior Software Engineer and Java backend developer specializing 
 - **LeetCode**: https://leetcode.com/u/azimsheikh/
 - **GitHub**: https://github.com/Mohd-Azim
 - **Website**: https://mohdazim.vercel.app/
-- **Location**: Delhi, India
-
-## Keywords
-
-Senior Software Engineer, Java backend engineer, Spring Boot 3, Spring Boot 4, fintech APIs, Technical Onboarding, CKYC, payment systems, microservices, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, AWS IAM, ARCON, PAM, Apache Kafka, distributed systems, Redis caching, Spring Security, JWT, OAuth2, Java 21
+- **Location**: Delhi NCR, India

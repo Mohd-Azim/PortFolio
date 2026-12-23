@@ -39,7 +39,7 @@ export default function About() {
 
         <div className="mt-12 grid gap-12 lg:grid-cols-2">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="space-y-4 text-muted-foreground leading-relaxed"
@@ -53,8 +53,7 @@ export default function About() {
             <p>
               I&apos;ve shipped products in{' '}
               <span className="text-foreground font-medium">{personal.domains}</span>.
-              Whether it&apos;s designing a multi-tenant subscription engine or fine-tuning a SQL
-              query that runs millions of times a day, I love the craft.
+              I enjoy designing clear service boundaries, reliable APIs, and maintainable backend systems.
             </p>
 
             {/* Contact / Location for crawlers */}
@@ -77,7 +76,7 @@ export default function About() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="grid grid-cols-2 gap-4"

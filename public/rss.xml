@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Mohd Azim — Backend Engineering Articles</title>
+    <link>https://mohdazim.vercel.app/#blog</link>
+    <description>Articles on Java, Spring Boot, Kafka, Redis, fintech, and distributed systems.</description>
+    <language>en-IN</language>
+    <lastBuildDate>Tue, 22 Dec 2026 14:36:45 GMT</lastBuildDate>
+    <item>
+      <title>Spring Boot 3 Fintech: Idempotent Payment APIs</title>
+      <link>https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/spring-boot-fintech-idempotency/</guid>
+      <description>Prevent duplicate charges in fintech systems using idempotency keys, Redis locks, database constraints, and reliable Spring Boot 3 patterns.</description>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Spring @Transactional Propagation: What to Use and When</title>
+      <link>https://mohdazim.vercel.app/blog/spring-transaction-propagation/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/spring-transaction-propagation/</guid>
+      <description>What happens when one Spring service calls another? Here is how the propagation options handle that, and the cases where each one is useful.</description>
+      <pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Understanding Retrieval-Augmented Generation (RAG) in Spring Boot</title>
+      <link>https://mohdazim.vercel.app/blog/rag-spring-boot/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/rag-spring-boot/</guid>
+      <description>Learn how to build intelligent, context-aware enterprise search tools using Spring AI and LangChain4j vector pipelines.</description>
+      <pubDate>Thu, 25 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Architecting Event-Driven Systems with Apache Kafka</title>
+      <link>https://mohdazim.vercel.app/blog/event-driven-kafka/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/event-driven-kafka/</guid>
+      <description>Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.</description>
+      <pubDate>Sat, 20 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Modern Backend Modernization: Migrating from Java 8 to Java 21</title>
+      <link>https://mohdazim.vercel.app/blog/java-21-modernization/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/java-21-modernization/</guid>
+      <description>A practical checklist for upgrading Java 8 applications to Java 21, including dependency checks, language features, and runtime validation.</description>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Distributed Caching Strategies: Redis vs. Database Queries</title>
+      <link>https://mohdazim.vercel.app/blog/redis-caching-strategies/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/redis-caching-strategies/</guid>
+      <description>How to design low-latency systems by integrating Redis cache clusters and avoiding DB bottleneck failures.</description>
+      <pubDate>Wed, 10 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Securing Microservices: JWT, Spring Security, and Rate Limiting</title>
+      <link>https://mohdazim.vercel.app/blog/microservice-security/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/microservice-security/</guid>
+      <description>Hardening enterprise endpoints against credential stuffing, injection attacks, and DDoS spikes.</description>
+      <pubDate>Fri, 05 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Implementing SAGA Pattern for Distributed Transaction Management</title>
+      <link>https://mohdazim.vercel.app/blog/saga-distributed-transactions/</link>
+      <guid isPermaLink="true">https://mohdazim.vercel.app/blog/saga-distributed-transactions/</guid>
+      <description>How sagas coordinate local transactions and compensating actions across microservices to manage eventual consistency.</description>
+      <pubDate>Mon, 25 May 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

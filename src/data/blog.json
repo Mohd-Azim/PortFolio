@@ -6,6 +6,29 @@
     "date": "2026-12-09",
     "category": "Fintech",
     "readTime": "9 min read",
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "Idempotent payment APIs accept a stable client key, bind it to a request payload, and persist the outcome under a database uniqueness constraint. A retry with the same key and payload returns the prior result; reuse with a different payload is rejected. Provider idempotency and reconciliation are still needed for uncertain external charges.",
+      "version": "Java 17+; Spring Boot 3.x (pattern sketch)",
+      "exampleTitle": "Atomic in-process replay guard (demo only)",
+      "example": "import java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.ConcurrentMap;\n\npublic class IdempotencyKeyDemo {\n    record Result(String requestHash, String response) {}\n\n    private static final ConcurrentMap<String, Result> results = new ConcurrentHashMap<>();\n\n    static String handle(String key, String requestHash, String response) {\n        Result result = results.compute(key, (ignored, previous) -> {\n            if (previous != null && !previous.requestHash().equals(requestHash)) {\n                throw new IllegalArgumentException(\"Key reused with a different request\");\n            }\n            return previous == null ? new Result(requestHash, response) : previous;\n        });\n        return result.response();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(handle(\"demo-1\", \"hash-a\", \"accepted\"));\n        System.out.println(handle(\"demo-1\", \"hash-a\", \"ignored replay response\"));\n    }\n}",
+      "comparison": {
+        "headers": ["Mechanism", "Role", "Limitation"],
+        "rows": [
+          ["Database unique constraint", "Enforces one durable record per tenant and key", "Does not by itself reconcile an uncertain provider call"],
+          ["Redis lock", "Can reduce simultaneous duplicate work", "Can expire or be lost; it is not the durable payment record"]
+        ]
+      },
+      "faqs": [
+        {"question": "Should an idempotency key be stored in Redis or the database?", "answer": "Use a durable database uniqueness constraint as the final invariant. Redis may help reduce duplicate concurrent work, but should not be the only record of a payment result."},
+        {"question": "What if the same key arrives with a different payment body?", "answer": "Compare a canonical request hash and reject the conflict; do not replay a response for a different business request."}
+      ],
+      "references": [
+        {"name": "Stripe: Idempotent requests", "url": "https://docs.stripe.com/api/idempotent_requests"},
+        {"name": "PostgreSQL: Unique indexes", "url": "https://www.postgresql.org/docs/current/indexes-unique.html"}
+      ],
+      "related": ["spring-transaction-propagation", "event-driven-kafka", "saga-distributed-transactions"]
+    },
     "content": "A retry that is handled twice can charge a customer twice. This is one of the most common failure modes in payment, wallet, and checkout systems. Idempotency gives an API the guarantee that repeated requests with the same key produce the same business result.\n\n### What Idempotency Means\nAn idempotent operation can be repeated without changing the result beyond the first successful application. The HTTP response may be different if a replay arrives while the original request is still processing, but the financial state must not change.\n\nFor example, transferring 500 rupees should move money once even when the client retries the request after a timeout. A client-generated idempotency key identifies the logical operation, not the HTTP method or an individual transport attempt.\n\n### Recommended Request Contract\nClients should send an Idempotency-Key header with a high-entropy value. The API should reject missing, malformed, reused, or conflicting keys clearly.\n\n```http\nPOST /api/v1/payments\nIdempotency-Key: pay_01JFX9M7F2H6V3XK\nContent-Type: application/json\n\n{\n  \"orderId\": \"ORD-10421\",\n  \"amountMinor\": 5000,\n  \"currency\": \"INR\"\n}\n```\n\nA key should be scoped to the merchant, authenticated account, or tenant and reused only for the same operation payload. The server must verify the business request hash before replaying a stored response.\n\n### Spring Boot 3 Implementation Pattern\nThe transaction can be coordinated with a Redis lock for fast concurrency control, but Redis alone should not be the source of truth. Persist a unique idempotency key in the payment database and use a unique constraint as the final invariant.\n\n```java\n@Transactional\npublic PaymentResponse createPayment(PaymentCommand command) {\n    IdempotencyRecord existing =\n        idempotencyRepository.findByTenantAndKey(\n            command.tenantId(), command.idempotencyKey());\n\n    if (existing != null) {\n        if (!existing.requestHash().equals(command.requestHash())) {\n            throw new IdempotencyConflictException();\n        }\n        return existing.cachedResponse();\n    }\n\n    Payment payment = paymentService.capture(command);\n\n    try {\n        idempotencyRepository.saveAndFlush(\n            IdempotencyRecord.success(\n                command.tenantId(),\n                command.idempotencyKey(),\n                command.requestHash(),\n                payment.response()));\n    } catch (DataIntegrityViolationException ex) {\n        return handleConcurrentReplay(command);\n    }\n\n    return payment.response();\n}\n```\n\nThe key should be marked started before an external provider call. If the process crashes, a replay must remain safe; check the payment provider's status or preserve an outbox of side-effect operations rather than assuming that the provider did not receive the first request.\n\n### Use a Database Constraint\nA table such as idempotency_keys should include tenant_id, idempotency_key, request_hash, status, response_body, and expiry fields. Add a unique index on tenant_id and idempotency_key.\n\n```sql\nCREATE UNIQUE INDEX uk_idempotency_tenant_key\nON idempotency_keys (tenant_id, idempotency_key);\n```\n\nThis unique constraint protects the system even when two application instances receive the replay at the same time. A distributed Redis lock can reduce database load, but the database remains the authoritative boundary.\n\n### Handle the Fintech Failure Window\nThe hardest cases happen after the database commit and before an external response is received:\n*   The provider call timed out, but the provider accepted the charge.\n*   The application restarted during the provider call.\n*   A Kafka event was published, and then the local transaction rolled back.\n*   A client retries after receiving HTTP 503 instead of HTTP 201.\n\nUse provider idempotency keys, status polling, and reconciliation jobs. Store provider operation identifiers and reconcile uncertain payments. For event delivery, use the transactional outbox pattern so domain changes and outgoing events are committed together.\n\n### Response and Error Rules\nA replay should normally return the original success response or the original business error. Do not cache generic infrastructure errors such as database outage, gateway timeout, or service unavailable when no confirmed result exists.\n\nStatus 409 is appropriate for an existing key with a different payload. Status 422 can represent an invalid or expired idempotency key. HTTP 202 is useful while a payment is confirmed asynchronously, with a status endpoint for polling.\n\n### Operational Checklist\n*   Generate a key once per logical operation on the client.\n*   Scope keys by tenant and authentication identity.\n*   Hash the payload and reject key/payload mismatches.\n*   Use a unique database constraint and persistent replay records.\n*   Set a suitable retention period and clean up expired records securely.\n*   Encrypt response records if they contain regulated personal or financial data.\n*   Measure replay frequency, uncertain payments, and reconciliation latency.\n\n    Idempotency is not a cache. It is a transactional and operational contract that protects money movement across retries, crashes, provider failures, and concurrent requests."
       },
       {
@@ -15,7 +38,31 @@
     "date": "2026-11-04",
     "category": "Spring",
     "readTime": "4 min read",
-    "content": "When one Spring service calls another, the second method has to decide what to do with the transaction already in progress. That decision is propagation. It applies to transactions managed inside your application; it cannot make a database update and a remote HTTP call commit or roll back together.\n\n### REQUIRED — the usual choice\nIf a transaction is already open, REQUIRED joins it. If not, Spring starts one. This is the default, and it fits most business operations. For example, saving an order and its items should normally succeed or fail together.\n\nBecause both methods share the same transaction, an inner method can mark it rollback-only. Catching an exception in the caller does not necessarily make that transaction safe to commit.\n\n### REQUIRES_NEW — commit separately\nThis pauses the current transaction and starts another one. The inner work can commit even if the outer transaction later rolls back. That can be useful for an audit record that must survive a failed business operation.\n\nUse it sparingly. The outer transaction may still hold locks or a database connection while it is paused, and the new transaction needs its own resources. It is not a general fix for rollback problems.\n\n### SUPPORTS — join if there is a transaction\nSUPPORTS joins a transaction when the caller has one; otherwise, the method runs without one. It can suit work that is fine either way, but it does not guarantee atomic writes when called on its own.\n\n### NOT_SUPPORTED — run outside the caller's transaction\nThis suspends any current transaction while the method runs. It can be useful for work that should not keep a database transaction open, such as an independent operation that takes a while. It is a poor fit when the work needs the caller's transactional view or must roll back with it.\n\n### MANDATORY — require a transaction\nMANDATORY joins the caller's transaction and throws an IllegalTransactionStateException if there isn't one. Use it when a lower-level operation must always be part of a larger transactional workflow. It makes accidental calls outside that workflow fail early.\n\n### NEVER — reject a transaction\nNEVER runs without a transaction and throws an IllegalTransactionStateException if one is active. This is uncommon; choose it only when running inside a transaction is specifically an error, not as a routine performance setting.\n\n### NESTED — use a savepoint\nWhen a transaction exists, NESTED creates a savepoint. The inner work can roll back to that point while the outer transaction continues. Without an existing transaction, it behaves like REQUIRED. It is not the same as REQUIRES_NEW: the nested work does not commit independently, and savepoint support depends on the transaction manager.\n\n### A few things to check\n* REQUIRED is a good starting point. Pick another option when you need its particular commit or rollback behavior.\n* With Spring's default proxy-based transactions, a method calling another transactional method on the same object bypasses the proxy. The second method's propagation setting is then not applied.\n* By default, Spring rolls back on unchecked exceptions and Error, but not every checked exception. Use rollbackFor when checked exceptions should trigger a rollback.\n* A database transaction cannot undo a request already sent to another service. For cross-service workflows, consider an outbox or a saga rather than keeping a database transaction open across network calls.\n\nIn most cases, REQUIRED is enough. I reach for another propagation mode only when its boundary and failure behavior are clear."
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "Spring transaction propagation defines whether a method joins an existing transaction, starts another, suspends it, or requires that none exists. REQUIRED is the default and suits work that must share commit and rollback. Choose another mode only for a specific boundary such as independent commit, savepoints, or execution without a transaction; it cannot make remote calls atomic.",
+      "version": "Java 17+; Spring Boot 3.x",
+      "exampleTitle": "Use REQUIRES_NEW for a deliberately independent write",
+      "example": "import org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Propagation;\nimport org.springframework.transaction.annotation.Transactional;\n\ninterface AuditRepository {\n    void save(String event);\n}\n\n@Service\npublic class AuditService {\n    private final AuditRepository repository;\n\n    public AuditService(AuditRepository repository) {\n        this.repository = repository;\n    }\n\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void record(String event) {\n        repository.save(event);\n    }\n}",
+      "comparison": {
+        "headers": ["Propagation", "Behavior", "Typical use"],
+        "rows": [
+          ["REQUIRED", "Join current transaction or create one", "Default business operation"],
+          ["REQUIRES_NEW", "Suspend current and create an independent transaction", "Independent audit write; mind resource usage"],
+          ["NESTED", "Create a savepoint within the current transaction", "Partial rollback where the transaction manager supports savepoints"]
+        ]
+      },
+      "faqs": [
+        {"question": "Why does @Transactional not apply to a same-class method call?", "answer": "In Spring's default proxy mode, self-invocation does not pass through the proxy, so the interceptor does not apply the inner method's transaction settings."},
+        {"question": "Does REQUIRES_NEW make an HTTP call transactional?", "answer": "No. It controls a Spring-managed transaction, typically for a database resource. A remote side effect needs its own idempotency, outbox, or saga strategy."}
+      ],
+      "references": [
+        {"name": "Spring Framework: Transaction propagation", "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html"},
+        {"name": "Spring Framework: Declarative transaction annotations", "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html"}
+      ],
+      "related": ["spring-boot-fintech-idempotency", "saga-distributed-transactions"]
+    },
+    "content": "Propagation decides how a Spring-managed method participates in the transaction active at the call site. It does not make a database update and remote HTTP request commit or roll back as one unit.\n\n### What does REQUIRED do?\nIf a transaction is already active, REQUIRED joins it; otherwise Spring starts one. It is the default and is appropriate when related database writes should share a commit or rollback boundary. An inner method can mark the shared transaction rollback-only, so catching an exception does not always make the outer transaction safe to commit.\n\n### When should I use REQUIRES_NEW?\nREQUIRES_NEW suspends the current transaction and starts an independent one. The inner work may commit even if the outer transaction later rolls back. The suspended transaction can still hold resources, so this mode can increase connection and lock pressure.\n\n### How is NESTED different from REQUIRES_NEW?\nNESTED typically uses a savepoint within the existing transaction; its changes do not commit independently. Support depends on the transaction manager and resource. REQUIRES_NEW uses a separate transaction.\n\n### Why can self-invocation bypass transaction settings?\nWith Spring's default proxy-based mode, calling another transactional method on the same object does not pass through the proxy. The called method's transaction annotation is therefore not intercepted.\n\n### What happens with checked exceptions?\nBy default, Spring rolls back on unchecked exceptions and Error, but not every checked exception. Configure rollbackFor when a checked exception should trigger rollback. Cross-service workflows need an outbox or saga rather than a database transaction held across network calls."
   },
   {
     "id": "rag-spring-boot",
@@ -24,25 +71,96 @@
     "date": "2026-06-25",
     "category": "Generative AI",
     "readTime": "6 min read",
-    "content": "Retrieval-Augmented Generation (RAG) is a powerful pattern that bridges the gap between static Large Language Models (LLMs) and private enterprise data.\n\n### The RAG Pipeline Workflow:\n1. **Data Ingestion**: Reading unstructured PDFs, configuration runbooks, or API contracts.\n2. **Document Chunking & Vectorization**: Splitting documents into digestible sentences or paragraphs, passing them through an embedding model (like OpenAI text-embedding-3), and storing the vectors in a vector database.\n3. **Retrieval**: When a user queries, we convert their prompt into a query vector, perform a cosine-similarity semantic search inside the vector database, and extract the top-K relevant chunks.\n4. **Context Synthesis**: Passing the original question alongside the retrieved text chunks to the LLM (e.g. GPT-4o) so it can formulate an accurate, data-grounded response.\n\nIn Java, **Spring AI** and **LangChain4j** provide premium, native toolsets to implement this. At Paytm, we implemented this pattern to ingest configurations, runbooks, and billing contracts, accelerating incident response and cutting down MTTR significantly. By combining Spring Boot's dependency injection with vector pipelines, RAG applications can be set up in a type-safe, maintainable manner."
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "Retrieval-augmented generation (RAG) retrieves relevant documents for a question and supplies those passages to a language model as context. In a Spring Boot service, ingestion, chunking, embeddings, retrieval, and generation are separate steps. RAG can ground answers in selected source material, but it does not guarantee correctness or replace access control and evaluation.",
+      "version": "Java 17+; Spring Boot 3.x (framework-neutral example)",
+      "exampleTitle": "Rank and select retrieved passages",
+      "example": "import java.util.Comparator;\nimport java.util.List;\n\npublic class RetrievalDemo {\n    record Chunk(String text, double score) {}\n\n    static List<String> selectContext(List<Chunk> matches, int limit) {\n        return matches.stream()\n            .sorted(Comparator.comparingDouble(Chunk::score).reversed())\n            .limit(limit)\n            .map(Chunk::text)\n            .toList();\n    }\n\n    public static void main(String[] args) {\n        var matches = List.of(new Chunk(\"Payment status guide\", 0.91),\n                              new Chunk(\"General FAQ\", 0.62));\n        System.out.println(selectContext(matches, 1));\n    }\n}",
+      "comparison": {
+        "headers": ["Approach", "What the answer uses", "Main trade-off"],
+        "rows": [
+          ["Plain generation", "Model parameters and prompt", "No guaranteed access to current or private source documents"],
+          ["RAG", "Prompt plus retrieved passages", "Retrieval quality, source permissions, and context limits must be managed"]
+        ]
+      },
+      "faqs": [
+        {"question": "Does RAG prevent hallucinations?", "answer": "No. Retrieval can provide relevant evidence, but the model may still misread it or produce unsupported statements. Evaluate retrieval and generation separately and show source references where possible."},
+        {"question": "Where should document permissions be enforced?", "answer": "Apply authorization during retrieval, before restricted passages reach the model; filtering only the final answer is too late."}
+      ],
+      "references": [
+        {"name": "Spring AI: Retrieval Augmented Generation", "url": "https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html"},
+        {"name": "Spring AI: Vector Store API", "url": "https://docs.spring.io/spring-ai/reference/api/vectordbs.html"}
+      ],
+      "related": ["event-driven-kafka", "microservice-security"]
+    },
+    "content": "RAG is a pipeline, not a single model feature. An ingestion path prepares authorized documents; a query path retrieves relevant passages and supplies them as context to a language model.\n\n### What are the main RAG steps?\n1. Ingest and normalize documents while preserving source identifiers and access-control metadata.\n2. Split documents into chunks that retain enough context for retrieval.\n3. Generate embeddings and index chunks in a vector store.\n4. Embed a user query, retrieve candidate passages, and filter them according to the user's permissions.\n5. Ask the model to answer from the retrieved context and expose citations or source links.\n\n### How should a Spring Boot service separate these responsibilities?\nKeep ingestion and query-time retrieval independently observable. Track document versions, deletion and re-indexing state, retrieval quality, and model output quality. Do not send a document to a model merely because it was present in the vector store: authorization must be applied before context is assembled.\n\n### What is the main RAG limitation?\nPoor or stale retrieval can produce unsupported answers even when the prompt says to use sources. Evaluate retrieval recall and answer grounding with representative questions, and provide a safe fallback when evidence is missing."
   },
   {
     "id": "event-driven-kafka",
     "title": "Architecting Event-Driven Systems with Apache Kafka",
-    "excerpt": "A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.",
+    "excerpt": "Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.",
     "date": "2026-06-20",
     "category": "System Design",
     "readTime": "8 min read",
-    "content": "When designing high-throughput billing and subscription platforms serving 27M+ users, synchronous REST APIs often become performance bottlenecks. Upstream delays can snowball, leading to database lock starvation and service outages. This is where event-driven design with **Apache Kafka** excels.\n\n### Core Kafka Concepts:\n*   **Topics and Partitions**: Topics are append-only commit logs split into multiple partitions. Partitions allow messages to be processed concurrently across separate consumers.\n*   **Consumer Groups**: Decorating services with `@KafkaListener` and placing them in a consumer group allows Kafka to balance partition ownership across active app instances, providing effortless horizontal scale.\n*   **Idempotency & Delivery Guarantees**: Under traffic spikes, systems must ensure at-least-once delivery. Upstream microservices must use idempotent consumer logic (e.g., storing message IDs in a Redis cache) to prevent double-charging or duplicate deal bookings.\n\nAt Paytm, asynchronous event streams allowed us to publish payment events to Kafka immediately and process telecom charging flows in the background, absorbing major billing transaction spikes without impacting customer facing response times."
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "Event-driven systems use events to communicate state changes between services, with Kafka commonly acting as a durable event log. Producers publish records to topics; consumer groups process partitions independently. This reduces synchronous coupling, but introduces delivery retries, ordering boundaries, duplicate handling, schema evolution, and operational work that services must design for.",
+      "version": "Java 17+; Spring Boot 3.x with Spring for Apache Kafka",
+      "exampleTitle": "Spring Kafka listener (inside a Spring Boot application)",
+      "example": "import org.springframework.kafka.annotation.KafkaListener;\nimport org.springframework.stereotype.Component;\n\n@Component\npublic class OrderEventListener {\n    @KafkaListener(topics = \"orders\", groupId = \"billing\")\n    public void onMessage(String event) {\n        System.out.println(\"Received order event: \" + event);\n    }\n}",
+      "comparison": {
+        "headers": ["Communication", "Coupling", "What to plan for"],
+        "rows": [
+          ["Synchronous HTTP", "Caller waits for the callee", "Timeouts, retries, and availability coupling"],
+          ["Kafka event", "Producer and consumer proceed independently", "Duplicates, partition ordering, replay, and schema compatibility"]
+        ]
+      },
+      "faqs": [
+        {"question": "Does Kafka guarantee exactly-once business processing?", "answer": "Kafka has transactional and idempotent producer features, but end-to-end business effects also depend on consumer behavior and external systems. Design consumers to safely handle reprocessing."},
+        {"question": "Are Kafka messages ordered?", "answer": "Ordering is guaranteed within a partition, not across every partition in a topic. Use a stable key when related events need partition-local ordering."}
+      ],
+      "references": [
+        {"name": "Apache Kafka: Documentation", "url": "https://kafka.apache.org/documentation/"},
+        {"name": "Spring for Apache Kafka: Reference", "url": "https://docs.spring.io/spring-kafka/reference/"}
+      ],
+      "related": ["spring-boot-fintech-idempotency", "saga-distributed-transactions", "redis-caching-strategies"]
+    },
+    "content": "Event-driven systems can separate a producer's request path from downstream processing, but their behavior depends on explicit delivery, ordering, and retry decisions.\n\n### How do Kafka topics and partitions work?\nTopics are append-only logs split into partitions. A partition is the unit of parallelism and ordering: records with a common key are routed together, while a topic with multiple partitions does not have a single global order.\n\n### What does a consumer group do?\nConsumers in one group divide partitions among themselves. Adding consumers can increase parallel processing only up to the number of assigned partitions; excess consumers remain idle.\n\n### How should consumers handle retries?\nA consumer may see the same event again after a failure or offset replay. Make the business operation idempotent using a durable event identifier or a database uniqueness constraint. A cache alone can expire or be evicted, so it may not be sufficient for a financial side effect.\n\n### What is the outbox pattern?\nWhen a database change and event publication must agree, write the domain change and an outbox record in the same local transaction. A separate publisher sends the outbox record to Kafka and marks delivery. This avoids publishing an event for a transaction that later rolls back, though consumers still need safe retry handling."
   },
   {
     "id": "java-21-modernization",
     "title": "Modern Backend Modernization: Migrating from Java 8 to Java 21",
-    "excerpt": "Key highlights, compiler enhancements, and real-world migration patterns when upgrading enterprise applications.",
+    "excerpt": "A practical checklist for upgrading Java 8 applications to Java 21, including dependency checks, language features, and runtime validation.",
     "date": "2026-06-15",
     "category": "Java Core",
     "readTime": "7 min read",
-    "content": "Migrating a 15-year-old enterprise platform from legacy Java versions to modern Java 21 LTS is a daunting task, yet it unlocks significant cost savings and developer productivity. During my time at Paytm, I led a zero-downtime Java modernization of billing systems that served millions.\n\n### Why Upgrade to Java 21?\n1. **Virtual Threads (Project Loom)**: Lightweight threads managed by the JVM rather than the OS. This allows application servers (like Tomcat) to handle millions of concurrent HTTP connections without thread exhaustion, converting blocking network requests into cheap, non-blocking CPU operations.\n2. **Records**: Immutability by design. Instead of boilerplates, declaring `public record User(String id, String email) {}` generates clean, final fields, constructor, getters, and equals/hashCode in a single line.\n3. **Pattern Matching for Switch**: Enables elegant type inspections:\n   ```java\n   switch (event) {\n       case BillingEvent b -> processBilling(b);\n       case AuthEvent a -> processAuth(a);\n       default -> log.warn(\"Unknown event\");\n   }\n   ```\n\nUpgrading the compiler, updating libraries, resolving deprecated APIs, and testing garbage collection parameters under load is challenging, but the operational savings on AWS hardware from Virtual Threads alone makes the transition highly recommended."
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "A Java 8-to-21 migration should proceed through compatibility checks, dependency and build updates, tests, and staged runtime validation rather than a single version jump. Java 21 adds records, pattern matching for switch, and virtual threads, but those features do not guarantee lower costs or higher throughput; measure them against the application's workload.",
+      "version": "Java 21 (example); migration starts from Java 8",
+      "exampleTitle": "Java 21 virtual-thread task example",
+      "example": "import java.util.concurrent.Executors;\n\npublic class VirtualThreadDemo {\n    public static void main(String[] args) throws InterruptedException {\n        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {\n            for (int i = 0; i < 3; i++) {\n                int taskId = i;\n                executor.submit(() -> System.out.println(\"Task \" + taskId));\n            }\n        }\n    }\n}",
+      "comparison": {
+        "headers": ["Area", "Java 8 baseline", "Java 21 option"],
+        "rows": [
+          ["Data carriers", "Classes with constructors and accessors", "Records for concise data-oriented types"],
+          ["Concurrency", "Platform threads and executor patterns", "Virtual threads for many blocking tasks; validate pinning and workload"],
+          ["Switch expressions", "Traditional switch statements", "Pattern matching for switch with exhaustive cases"]
+        ]
+      },
+      "faqs": [
+        {"question": "Can I upgrade directly from Java 8 to Java 21?", "answer": "A direct runtime jump may be possible, but first inventory dependencies, build plugins, removed APIs, JVM flags, and deployment images. Test each supported migration step in CI and staging."},
+        {"question": "Do virtual threads make blocking code non-blocking?", "answer": "No. They make blocking tasks cheaper to schedule in many cases, but the I/O remains blocking and downstream capacity still limits throughput."}
+      ],
+      "references": [
+        {"name": "OpenJDK: JDK 21", "url": "https://openjdk.org/projects/jdk/21/"},
+        {"name": "OpenJDK: JEP 444 — Virtual Threads", "url": "https://openjdk.org/jeps/444"},
+        {"name": "Oracle: Java migration guide", "url": "https://docs.oracle.com/en/java/javase/21/migrate/"}
+      ],
+      "related": ["spring-transaction-propagation", "event-driven-kafka"]
+    },
+    "content": "A safe Java upgrade is a compatibility and validation project: inventory dependencies and build tools, move to a supported JDK, run tests, and compare runtime behavior in representative environments.\n\n### What should teams check before upgrading?\nCheck the JDK support policy, Maven or Gradle plugins, frameworks, bytecode tools, container images, JVM flags, reflection use, and integrations. Compile and test early so removed APIs and dependency incompatibilities are found before production rollout.\n\n### Which Java 21 features are relevant?\nRecords reduce boilerplate for data carriers; pattern matching for switch can make type dispatch clearer; virtual threads can simplify high-concurrency blocking workloads. These are optional features, not automatic performance wins. Benchmark and observe the actual service before adopting them."
   },
   {
     "id": "redis-caching-strategies",
@@ -51,7 +169,30 @@
     "date": "2026-06-10",
     "category": "System Design",
     "readTime": "5 min read",
-    "content": "Databases are hard to scale. Every read query locks rows or consumes connection pool slots. To achieve sub-millisecond response times under peak traffic, a distributed caching layer using **Redis** is essential.\n\n### Top Caching Patterns:\n*   **Cache-Aside**: The application checks the cache first. On a cache hit, data is returned instantly. On a cache miss, the data is queried from the relational DB (like PostgreSQL), saved into Redis with a Time-To-Live (TTL), and returned. This is the most common approach.\n*   **Write-Through**: The application writes to the cache, and the cache immediately syncs the write to the main database.\n*   **Cache Eviction & TTL**: Setting proper TTL thresholds is critical. Stale user subscriptions can lead to billing errors. Use cache-invalidation hooks on databases or Kafka event listeners to clear key clusters as soon as subscription updates occur."
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "Redis caching can reduce repeated database reads when data is reusable and the application can tolerate a defined freshness policy. Cache-aside is a common starting point: read Redis, load from the database on a miss, then populate the cache with a bounded TTL. It adds invalidation, stampede, memory, and consistency concerns, so measure before adopting it.",
+      "version": "Java 17+; Spring Boot 3.x with Spring Cache",
+      "exampleTitle": "Spring Cache cache-aside method",
+      "example": "import java.util.Optional;\nimport org.springframework.cache.annotation.Cacheable;\nimport org.springframework.stereotype.Service;\n\nrecord Product(String id) {}\n\ninterface ProductRepository {\n    Optional<Product> findById(String id);\n}\n\n@Service\npublic class ProductService {\n    private final ProductRepository repository;\n\n    public ProductService(ProductRepository repository) {\n        this.repository = repository;\n    }\n\n    @Cacheable(cacheNames = \"products\", key = \"#id\")\n    public Product findById(String id) {\n        return repository.findById(id).orElseThrow();\n    }\n}",
+      "comparison": {
+        "headers": ["Pattern", "Read path", "Consideration"],
+        "rows": [
+          ["Cache-aside", "Application checks cache, then loads and fills on miss", "Simple to adopt; invalidation is application responsibility"],
+          ["Write-through", "Write updates cache and backing store together", "Can simplify reads; write latency and failure ordering matter"]
+        ]
+      },
+      "faqs": [
+        {"question": "Does Redis guarantee faster responses than a database?", "answer": "Not universally. It depends on network distance, payload size, hit rate, database load, and cache operations. Measure end-to-end latency and operational cost."},
+        {"question": "How do I keep cached data fresh?", "answer": "Choose a freshness policy such as TTL, explicit invalidation, or versioned keys based on business tolerance. Avoid assuming that a cache update and database commit are atomic."}
+      ],
+      "references": [
+        {"name": "Spring Framework: Cache abstraction", "url": "https://docs.spring.io/spring-framework/reference/integration/cache.html"},
+        {"name": "Redis: Cache-aside pattern", "url": "https://redis.io/docs/latest/develop/use/patterns/cache-aside/"}
+      ],
+      "related": ["event-driven-kafka", "spring-boot-fintech-idempotency"]
+    },
+    "content": "A cache is useful when repeated reads are expensive and the application can define how stale a cached value may be. Redis is one option, but it adds another data store whose failure and invalidation behavior must be part of the design.\n\n### How does cache-aside work?\nThe application reads the cache first. On a miss, it loads the source of truth, stores the value with an expiry, and returns it. On writes, the application must update or invalidate the cache; a TTL is a fallback bound, not a consistency guarantee.\n\n### When is a cache a poor fit?\nCaching may add complexity when reads are already cheap, values change frequently, or stale data can cause unacceptable behavior. Consider cache stampedes, eviction, serialization, memory use, and what happens when Redis is unavailable before rollout."
   },
   {
     "id": "microservice-security",
@@ -60,15 +201,63 @@
     "date": "2026-06-05",
     "category": "Security",
     "readTime": "6 min read",
-    "content": "A backend application is only as good as its security. In a distributed microservice network, securing endpoints requires decoupling authentication from authorization.\n\n### Essential Security Layers:\n1. **JWT & OAuth2**: The API Gateway validates incoming OAuth2 authentication headers, extracting user roles and mapping them as claims inside a signed JSON Web Token (JWT). App instances verify the gate signature locally without hitting a central auth server.\n2. **Spring Security**: Enable method-level security (`@PreAuthorize(\"hasRole('ADMIN')\")`) to enforce role bindings inside specific service layers.\n3. **Rate Limiting**: Using token-bucket algorithms (e.g. Bucket4j or Redis rate limiters) prevents API abuse. Implement rate limiters on sensitive user logins and charging endpoints to ward off bot attacks and denial-of-service attempts."
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "Secure a microservice by validating an access token's signature, issuer, audience, and expiry, then enforcing authorization at the service boundary. A JWT is a signed token format, not proof that every claim is trustworthy or current. Add rate limits as a separate abuse-control layer, and avoid treating gateway checks as a substitute for service authorization.",
+      "version": "Java 17+; Spring Boot 3.x with Spring Security",
+      "exampleTitle": "Protect a Spring service method with an authority",
+      "example": "import org.springframework.context.annotation.Configuration;\nimport org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;\nimport org.springframework.security.access.prepost.PreAuthorize;\nimport org.springframework.stereotype.Service;\n\n@Configuration\n@EnableMethodSecurity\nclass MethodSecurityConfiguration {}\n\n@Service\npublic class PaymentQueryService {\n    @PreAuthorize(\"hasAuthority('SCOPE_payments.read')\")\n    public String status(String paymentId) {\n        return \"Status for \" + paymentId;\n    }\n}",
+      "comparison": {
+        "headers": ["Control", "Purpose", "Does not replace"],
+        "rows": [
+          ["JWT validation", "Verifies token properties and trusted issuer", "Authorization policy for a particular operation"],
+          ["Method authorization", "Checks whether the principal may invoke an operation", "Authentication and token validation"],
+          ["Rate limiting", "Restricts request volume over a policy window", "Input validation or identity-based access control"]
+        ]
+      },
+      "faqs": [
+        {"question": "Should every microservice validate a JWT?", "answer": "A resource server should validate bearer tokens it accepts, even when a gateway also validates them. Use trusted issuer configuration and enforce the intended audience and authorities."},
+        {"question": "Does signing a JWT encrypt its claims?", "answer": "No. A signed JWT is generally readable by its holder. Do not put secrets or sensitive personal data in ordinary signed token claims."}
+      ],
+      "references": [
+        {"name": "Spring Security: OAuth 2.0 Resource Server JWT", "url": "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html"},
+        {"name": "Spring Security: Method security", "url": "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"},
+        {"name": "RFC 7519: JSON Web Token", "url": "https://www.rfc-editor.org/rfc/rfc7519"}
+      ],
+      "related": ["rag-spring-boot", "spring-transaction-propagation"]
+    },
+    "content": "JWT and OAuth2 are related but distinct: OAuth2 defines authorization flows and tokens, while JWT is one token format. A resource server must validate the token and apply an authorization policy for each protected operation.\n\n### What should a resource server validate?\nValidate the signature using trusted key configuration and check issuer, audience, expiry, and required claims or scopes. Key rotation and clock skew need deliberate handling. Never accept a token merely because it decodes successfully.\n\n### Where should authorization run?\nA gateway can enforce coarse access policies, but each service should protect its own resource boundary. Method-level checks can make sensitive operations explicit and testable.\n\n### What does rate limiting add?\nRate limits constrain request volume by a defined key such as client, user, or IP. They are an additional control, not a replacement for authentication, authorization, input validation, or abuse monitoring."
   },
   {
     "id": "saga-distributed-transactions",
     "title": "Implementing SAGA Pattern for Distributed Transaction Management",
-    "excerpt": "How to maintain eventual consistency across decoupled microservice databases without locking resources.",
+    "excerpt": "How sagas coordinate local transactions and compensating actions across microservices to manage eventual consistency.",
     "date": "2026-05-25",
     "category": "System Design",
     "readTime": "9 min read",
-    "content": "In microservice architectures, each service has its own database. In this setup, traditional 2-Phase Commit (2PC) transactions introduce severe performance bottlenecks because databases lock database rows across the entire network until all steps succeed.\n\nTo solve this, we use the **SAGA Pattern** to manage transactions as a sequence of local transactions:\n*   **Orchestration SAGA**: A central coordinator service directs the microservices to perform transaction steps. If one step fails (e.g., payment is rejected), the orchestrator triggers compensating actions in reverse order to roll back database states (e.g., cancelling the booked seat).\n*   **Choreography SAGA**: Services execute local steps and publish events to a broker (like Kafka). Other services listen and act. While highly decoupled, choreography is harder to trace. For complex workflows (like billing and account provisioning), Orchestration is preferred."
+    "updatedDate": "2026-12-22",
+    "seo": {
+      "answer": "A saga coordinates a business workflow across services as a sequence of local transactions, with compensating actions for steps that need reversal after failure. Orchestration uses a coordinator; choreography uses events between participants. Neither provides a single ACID transaction, so persist progress, make commands idempotent, and define recovery for every step.",
+      "version": "Java 17+ (framework-neutral orchestration example)",
+      "exampleTitle": "Small in-memory compensation example",
+      "example": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\n\npublic class SagaDemo {\n    record Step(Runnable action, Runnable compensate) {}\n\n    static void execute(List<Step> steps) {\n        var completed = new ArrayList<Step>();\n        try {\n            for (Step step : steps) {\n                step.action().run();\n                completed.add(step);\n            }\n        } catch (RuntimeException failure) {\n            Collections.reverse(completed);\n            completed.forEach(step -> step.compensate().run());\n            throw failure;\n        }\n    }\n\n    public static void main(String[] args) {\n        execute(List.of(\n            new Step(() -> System.out.println(\"reserve\"), () -> System.out.println(\"release\")),\n            new Step(() -> System.out.println(\"confirm\"), () -> System.out.println(\"cancel\"))));\n    }\n}",
+      "comparison": {
+        "headers": ["Style", "Coordination", "Trade-off"],
+        "rows": [
+          ["Orchestration", "A coordinator issues commands and records workflow state", "Central visibility; coordinator lifecycle and reliability matter"],
+          ["Choreography", "Services react to each other's events", "Looser coordination; end-to-end flow can be harder to observe"]
+        ]
+      },
+      "faqs": [
+        {"question": "Does a saga roll back a distributed transaction?", "answer": "No. A compensating action is a new business operation that attempts to counter an earlier effect; it may not restore the exact prior state."},
+        {"question": "When should I choose orchestration over choreography?", "answer": "Choose based on workflow complexity, operational visibility, and team boundaries. Orchestration makes the flow explicit; choreography can work well for simpler event reactions."}
+      ],
+      "references": [
+        {"name": "AWS Prescriptive Guidance: Saga pattern", "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html"},
+        {"name": "Microservices.io: Saga pattern", "url": "https://microservices.io/patterns/data/saga.html"}
+      ],
+      "related": ["spring-transaction-propagation", "spring-boot-fintech-idempotency", "event-driven-kafka"]
+    },
+    "content": "A saga coordinates a workflow through local transactions and explicit recovery actions rather than one transaction spanning several services. A compensation is a new business action; it may not perfectly reverse an earlier operation, so the workflow must model partial completion and manual recovery.\n\n### How does orchestration differ from choreography?\nIn orchestration, a coordinator records progress and tells participants what to do next. In choreography, participants publish events and other services react. Orchestration makes the process visible in one place; choreography reduces central coordination but can make the complete flow less obvious.\n\n### What must a production saga persist?\nPersist workflow state, step outcomes, retry schedules, and idempotency keys. Use an outbox or equivalent reliable message handoff, define timeouts and dead-letter handling, and make compensations safe to repeat. The small example below is in-memory only and is not durable recovery logic."
   }
 ]

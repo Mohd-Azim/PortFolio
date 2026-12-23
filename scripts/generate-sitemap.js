@@ -1,41 +1,28 @@
 import fs from 'fs/promises'
 import path from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
+import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const publicDir = path.resolve(__dirname, '../public')
 const outputPath = path.join(publicDir, 'sitemap.xml')
 const domain = 'https://mohdazim.vercel.app'
 
-const portfolioPath = path.join(__dirname, '../src/data/portfolio.js')
 const blogDataPath = path.join(__dirname, '../src/data/blog.json')
 
-const { portfolio } = await import(pathToFileURL(portfolioPath).href)
 const blogData = JSON.parse(await fs.readFile(blogDataPath, 'utf8'))
 const now = new Date().toISOString().slice(0, 10)
 
-const sectionUrls = portfolio.navLinks.map((link) => ({
-  loc: `${domain}/${link.href.replace(/^#/, '') ? `#${link.href.replace(/^#/, '')}` : ''}`,
-  changefreq: 'monthly',
-  priority: 0.7,
-}))
-
 const blogUrls = blogData.map((post) => ({
   loc: `${domain}/blog/${post.id}/`,
-  lastmod: post.date,
+  lastmod: post.updatedDate ?? post.date,
   changefreq: 'monthly',
   priority: 0.7,
 }))
 
-const staticUrls = [
-  { loc: `${domain}/`, changefreq: 'monthly', priority: 1.0 },
-  { loc: `${domain}/llms.txt`, changefreq: 'weekly', priority: 0.3 },
-  { loc: `${domain}/manifest.webmanifest`, changefreq: 'yearly', priority: 0.1 },
-  { loc: `${domain}/robots.txt`, changefreq: 'weekly', priority: 0.1 },
+const entries = [
+  { loc: `${domain}/`, lastmod: now, changefreq: 'monthly', priority: 1.0 },
+  ...blogUrls,
 ]
-
-const reserveSections = sectionUrls.filter((url) => url.loc !== `${domain}/`)
-const entries = [...staticUrls, ...reserveSections, ...blogUrls]
 
 const xml = [`<?xml version="1.0" encoding="UTF-8"?>`,
 `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"`,

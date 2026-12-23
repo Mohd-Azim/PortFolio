@@ -26,20 +26,33 @@ function renderInlineMarkdown(value) {
 }
 
 function renderMarkdown(content) {
-  const formattedContent = content.replace(/(^|\n)(#{1,6}\s+[^\n]+)\n/g, '$1$2\n\n')
+  const codeBlocks = []
+  const protectedContent = content.replace(/```[a-z0-9+-]*\r?\n([\s\S]*?)\r?\n```/gi, (_, source) => {
+    codeBlocks.push(source)
+    return `\n\n__CODE_BLOCK_${codeBlocks.length - 1}__\n\n`
+  })
+  const formattedContent = protectedContent.replace(/(^|\n)(#{1,6}\s+[^\n]+)\n/g, '$1$2\n\n')
   const blocks = formattedContent.trim().split(/\n\s*\n/)
 
   return blocks.map((block) => {
     const trimmed = block.trim()
-    const codeBlock = trimmed.match(/^```[a-z0-9+-]*\n([\s\S]*?)\n```$/i)
+    const codeBlock = trimmed.match(/^__CODE_BLOCK_(\d+)__$/)
     if (codeBlock) {
-      return `<pre><code>${escapeHtml(codeBlock[1])}</code></pre>`
+      return `<pre><code>${escapeHtml(codeBlocks[Number(codeBlock[1])])}</code></pre>`
     }
 
     const heading = trimmed.match(/^(#{1,6})\s+(.+)$/)
     if (heading) {
       const level = Math.min(Math.max(heading[1].length - 1, 2), 6)
       return `<h${level}>${renderInlineMarkdown(heading[2])}</h${level}>`
+    }
+
+    const tableRows = trimmed.split('\n').filter((line) => line.trim().startsWith('|') && line.trim().endsWith('|'))
+    if (tableRows.length >= 2 && /^\|[\s:|-]+\|$/.test(tableRows[1].trim())) {
+      const cells = (line) => line.trim().slice(1, -1).split('|').map((cell) => cell.trim())
+      const headers = cells(tableRows[0])
+      const rows = tableRows.slice(2).map(cells)
+      return `<div class="table-wrap"><table><thead><tr>${headers.map((cell) => `<th scope="col">${renderInlineMarkdown(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
     }
 
     const lines = trimmed.split('\n')
@@ -84,6 +97,16 @@ function renderMarkdown(content) {
   }).join('\n')
 }
 
+function renderComparison(comparison) {
+  if (!comparison) return ''
+  return `<section aria-labelledby="comparison-heading"><h2 id="comparison-heading">How do the options compare?</h2><div class="table-wrap"><table><thead><tr>${comparison.headers.map((cell) => `<th scope="col">${escapeHtml(cell)}</th>`).join('')}</tr></thead><tbody>${comparison.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`
+}
+
+function renderFaqs(faqs) {
+  if (!faqs?.length) return ''
+  return `<section aria-labelledby="faq-heading"><h2 id="faq-heading">Frequently asked questions</h2>${faqs.map((faq) => `<section><h2>${escapeHtml(faq.question)}</h2><p>${escapeHtml(faq.answer)}</p></section>`).join('')}</section>`
+}
+
 for (const post of blogData) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.id)) {
     throw new Error(`Invalid blog post id: ${post.id}`)
@@ -92,24 +115,59 @@ for (const post of blogData) {
   const url = `${siteUrl}/blog/${post.id}/`
   const description = escapeHtml(post.excerpt)
   const publishedAt = new Date(`${post.date}T00:00:00.000Z`).toISOString()
+  const updatedAt = new Date(`${post.updatedDate ?? post.date}T00:00:00.000Z`).toISOString()
+  const relatedPosts = (post.seo?.related ?? [])
+    .map((id) => blogData.find((candidate) => candidate.id === id))
+    .filter(Boolean)
+  const answer = post.seo?.answer ?? post.excerpt
+  const bodyContent = post.content.trim().replace(/^[\s\S]*?(?=\n\s*\n|$)\n?\s*/, '')
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    '@id': url,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: publishedAt,
-    dateModified: publishedAt,
-    author: {
-      '@type': 'Person',
-      '@id': `${siteUrl}/#person`,
-      name: 'Mohd Azim',
-      url: `${siteUrl}/`,
-    },
-    articleSection: post.category,
-    inLanguage: 'en-IN',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        '@id': url,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        headline: post.title,
+        description: post.excerpt,
+        image: `${siteUrl}/og-image.png`,
+        datePublished: publishedAt,
+        dateModified: updatedAt,
+        author: {
+          '@type': 'Person',
+          '@id': `${siteUrl}/#person`,
+          name: 'Mohd Azim',
+          url: `${siteUrl}/`,
+          sameAs: [
+            'https://www.linkedin.com/in/mohd-azim-922373204',
+            'https://github.com/Mohd-Azim',
+          ],
+        },
+        publisher: { '@id': `${siteUrl}/#person` },
+        articleSection: post.category,
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/#blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+        ],
+      },
+    ],
   }
+  const references = (post.seo?.references ?? []).map((reference) => (
+    `<li><a href="${escapeHtml(reference.url)}" rel="noopener noreferrer">${escapeHtml(reference.name)}</a></li>`
+  )).join('\n')
+  const related = relatedPosts.map((relatedPost) => (
+    `<li><a href="/blog/${escapeHtml(relatedPost.id)}/">${escapeHtml(relatedPost.title)}</a></li>`
+  )).join('\n')
+  const codeExample = post.seo?.example
+    ? `<section aria-labelledby="example-heading"><h2 id="example-heading">${escapeHtml(post.seo.exampleTitle)}</h2><p class="version">Version target: ${escapeHtml(post.seo.version)}</p><pre><code>${escapeHtml(post.seo.example)}</code></pre></section>`
+    : ''
+  const comparison = renderComparison(post.seo?.comparison)
+  const faqs = renderFaqs(post.seo?.faqs)
   const html = `<!doctype html>
 <html lang="en-IN">
   <head>
@@ -125,14 +183,19 @@ for (const post of blogData) {
     <meta property="og:title" content="${escapeHtml(post.title)}">
     <meta property="og:description" content="${description}">
     <meta property="og:site_name" content="Mohd Azim">
-    <meta property="og:image" content="${siteUrl}/og-image.svg">
+    <meta property="og:image" content="${siteUrl}/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="article:published_time" content="${publishedAt}">
+    <meta property="article:modified_time" content="${updatedAt}">
     <meta property="article:author" content="${siteUrl}/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(post.title)}">
     <meta name="twitter:description" content="${description}">
-    <meta name="twitter:image" content="${siteUrl}/og-image.svg">
+    <meta name="twitter:image" content="${siteUrl}/og-image.png">
     <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
+    <link rel="alternate" type="application/rss+xml" title="Mohd Azim — Backend Engineering Articles" href="${siteUrl}/rss.xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -165,6 +228,11 @@ for (const post of blogData) {
       article p, article li { color: #1a1e25; }
       article li { margin-block: .5rem; }
       pre { overflow-x: auto; padding: 1rem; border: 1px solid #c9c1b4; border-radius: .25rem; background: #e8e2d7; color: #1a1e25; }
+      .table-wrap { overflow-x: auto; margin-block: 1rem; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th, td { padding: .65rem; border: 1px solid #c9c1b4; vertical-align: top; }
+      th { background: #e8e2d7; }
+      .version { color: #625e57; font-size: .9rem; }
       code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
       footer { border-top: 1px solid #c9c1b4; padding-block: 1.5rem 2rem; color: #494640; }
       footer a { text-decoration: none; }
@@ -197,9 +265,15 @@ for (const post of blogData) {
           <p class="eyebrow">${escapeHtml(post.category)}</p>
           <h1>${escapeHtml(post.title)}</h1>
           <p class="excerpt">${description}</p>
-          <p class="meta">By <a href="/">Mohd Azim</a> · <time datetime="${escapeHtml(post.date)}">${new Date(`${post.date}T00:00:00.000Z`).toLocaleDateString('en-IN', { dateStyle: 'long', timeZone: 'UTC' })}</time> · ${escapeHtml(post.readTime)}</p>
+          <p class="meta">By <a href="/">Mohd Azim</a> · Published <time datetime="${post.date}">${new Date(`${post.date}T00:00:00.000Z`).toLocaleDateString('en-IN', { dateStyle: 'long', timeZone: 'UTC' })}</time> · Updated <time datetime="${post.updatedDate ?? post.date}">${new Date(`${post.updatedDate ?? post.date}T00:00:00.000Z`).toLocaleDateString('en-IN', { dateStyle: 'long', timeZone: 'UTC' })}</time> · ${escapeHtml(post.readTime)}</p>
         </header>
-        ${renderMarkdown(post.content)}
+        <p class="answer">${escapeHtml(answer)}</p>
+        ${renderMarkdown(bodyContent)}
+        ${codeExample}
+        ${comparison}
+        ${faqs}
+        <section aria-labelledby="references-heading"><h2 id="references-heading">Official references</h2><ul>${references}</ul></section>
+        <nav aria-labelledby="related-heading"><h2 id="related-heading">Related articles</h2><ul>${related}</ul></nav>
       </article>
     </main>
     <footer>
@@ -217,11 +291,11 @@ for (const post of blogData) {
 
 const llmsContent = `# Mohd Azim — Senior Software Engineer
 
-> Senior Software Engineer at Quesscorp, working at the Airtel Payments Bank client location in Gurugram on Technical Onboarding and CKYC systems.
+> Senior Software Engineer at Quesscorp (client: Airtel Payment Bank), based in Delhi NCR, India.
 
 ## About
 
-Mohd Azim is a Senior Software Engineer and Java backend developer specializing in Spring Boot 3 and 4, microservices, fintech onboarding, CKYC, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, IAM, ARCON, PAM, Apache Kafka, Redis, Spring AI, and LangChain4j.
+Mohd Azim is a Senior Software Engineer and Java backend developer specializing in Java, Spring Boot, Kafka, Redis, microservices, fintech, and distributed systems.
 
 ## Blog Posts / Technical Writing
 
@@ -237,13 +311,40 @@ ${blogData
 - **LeetCode**: https://leetcode.com/u/azimsheikh/
 - **GitHub**: https://github.com/Mohd-Azim
 - **Website**: ${siteUrl}/
-- **Location**: Delhi, India
-
-## Keywords
-
-Senior Software Engineer, Java backend engineer, Spring Boot 3, Spring Boot 4, fintech APIs, Technical Onboarding, CKYC, payment systems, microservices, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, AWS IAM, ARCON, PAM, Apache Kafka, distributed systems, Redis caching, Spring Security, JWT, OAuth2, Java 21
+- **Location**: Delhi NCR, India
 `
 
 await fs.writeFile(path.join(publicDir, 'llms.txt'), llmsContent, 'utf8')
 
-console.log(`Generated ${blogData.length} standalone blog pages and llms.txt`)
+const escapeXml = (value) => value
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&apos;')
+const feedItems = [...blogData]
+  .sort((a, b) => new Date(b.date) - new Date(a.date))
+  .map((post) => `    <item>
+      <title>${escapeXml(post.title)}</title>
+      <link>${siteUrl}/blog/${post.id}/</link>
+      <guid isPermaLink="true">${siteUrl}/blog/${post.id}/</guid>
+      <description>${escapeXml(post.excerpt)}</description>
+      <pubDate>${new Date(`${post.date}T00:00:00.000Z`).toUTCString()}</pubDate>
+    </item>`)
+  .join('\n')
+const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Mohd Azim — Backend Engineering Articles</title>
+    <link>${siteUrl}/#blog</link>
+    <description>Articles on Java, Spring Boot, Kafka, Redis, fintech, and distributed systems.</description>
+    <language>en-IN</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${feedItems}
+  </channel>
+</rss>
+`
+
+await fs.writeFile(path.join(publicDir, 'rss.xml'), rss, 'utf8')
+
+console.log(`Generated ${blogData.length} standalone blog pages, llms.txt, and rss.xml`)

@@ -68,18 +68,20 @@ export default function Experience() {
                       </p>
                     </div>
                   </div>
-                  <ul
-                    className={`mt-4 space-y-2 text-sm text-muted-foreground ${
-                      index % 2 === 0 ? 'md:text-right' : ''
-                    }`}
-                    aria-label={`Key achievements at ${job.company}`}
-                  >
-                    {job.highlights.map((item) => (
-                      <li key={item} className="leading-relaxed">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+                  {job.highlights.length > 0 && (
+                    <ul
+                      className={`mt-4 space-y-2 text-sm text-muted-foreground ${
+                        index % 2 === 0 ? 'md:text-right' : ''
+                      }`}
+                      aria-label={`Key achievements at ${job.company}`}
+                    >
+                      {job.highlights.map((item) => (
+                        <li key={item} className="leading-relaxed">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
               <div className="absolute left-4 top-6 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-primary bg-background md:left-1/2" />

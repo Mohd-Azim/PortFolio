@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { ArrowDown, Mail, Link } from 'lucide-react'
-import { portfolio } from '../data/portfolio'
+import { getEmailComposeUrl, portfolio } from '../data/portfolio'
 import InteractiveTerminal from './InteractiveTerminal'
 
 export default function Hero() {
@@ -50,7 +50,9 @@ export default function Hero() {
               Connect on LinkedIn
             </a>
             <a
-              href={`mailto:${personal.email}`}
+              href={getEmailComposeUrl(personal.email)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/50 px-6 py-3 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary"
             >
               <Mail size={16} />

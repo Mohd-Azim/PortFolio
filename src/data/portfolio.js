@@ -1,3 +1,10 @@
+export const getEmailComposeUrl = (email, subject, body) => {
+  const params = new URLSearchParams({ view: 'cm', fs: '1', to: email })
+  if (subject) params.set('su', subject)
+  if (body) params.set('body', body)
+  return `https://mail.google.com/mail/?${params.toString()}`
+}
+
 export const portfolio = {
   site: {
     domain: 'mohdazim.vercel.app',
@@ -10,23 +17,23 @@ export const portfolio = {
     fullName: 'Mohd Azim',
     role: 'Senior Software Engineer',
     tagline:
-      'Senior Software Engineer building secure fintech onboarding systems with Java and Spring Boot. Currently working on Technical Onboarding and CKYC for Airtel Payments Bank.',
+      'Senior Software Engineer at Quesscorp (client: Airtel Payment Bank), based in Delhi NCR, India. Java backend engineering with Spring Boot, Kafka, Redis, and microservices.',
     summary:
-      "Senior Software Engineer at Quesscorp, working at the Airtel Payments Bank client location in Gurugram on Technical Onboarding and CKYC systems. Experienced in Spring Boot 3 and 4 microservices, Elasticsearch, Grafana, Kibana, Micrometer, Aerospike, NGINX, Kong, AWS ECS, IAM, ARCON, and PAM.",
+      'I work with Java, Spring Boot, Kafka, Redis, microservices, and fintech systems. My public profile focuses on backend engineering and distributed systems.',
     about:
-      "I'm a Senior Software Engineer specializing in secure Java backend development, Spring Boot microservices, fintech onboarding, API gateways, and cloud infrastructure. At Quesscorp, I work on Technical Onboarding and CKYC for Airtel Payments Bank in Gurugram.",
+      'I am a Senior Software Engineer at Quesscorp (client: Airtel Payment Bank), based in Delhi NCR, India. I focus on Java backend engineering, Spring Boot, Kafka, Redis, microservices, and fintech.',
     domains:
-      'telecom billing, enterprise trading, AI-augmented backends and subscription platforms',
+      'fintech, backend engineering, and distributed systems',
     email: 'mohdazim6309@gmail.com',
     phone: '+91-70XXXXXX29',
-    location: 'Delhi, India',
+    location: 'Delhi NCR, India',
     linkedin: 'https://www.linkedin.com/in/mohd-azim-922373204',
     linkedinHandle: 'www.linkedin.com/in/mohd-azim-922373204',
     leetcode: 'https://leetcode.com/u/azimsheikh/',
     github: 'https://github.com/Mohd-Azim',
     githubHandle: '@Mohd-Azim',
     availability: 'Senior Software Engineer at Quesscorp',
-    openTo: 'Fintech and secure Spring Boot microservices work for Airtel Payments Bank',
+    openTo: 'Java backend and Spring Boot microservices opportunities',
   },
   hero: {
     codeSnippet: {
@@ -36,12 +43,7 @@ export const portfolio = {
     },
     badges: ['Java', 'Spring Boot', 'Microservices', 'Kafka', 'Spring AI'],
   },
-  stats: [
-    { label: 'Years Experience', value: '3+' },
-    { label: 'Projects Completed', value: '12+' },
-    { label: 'Technologies', value: '25+' },
-    { label: 'Users Served', value: '27M+' },
-  ],
+  stats: [],
   highlights: [
     'Backend Architecture',
     'Clean Code',
@@ -53,83 +55,83 @@ export const portfolio = {
     {
       category: 'Languages',
       items: [
-        { name: 'Java', level: 95 },
-        { name: 'Python', level: 85 },
-        { name: 'SQL', level: 90 },
-        { name: 'JavaScript', level: 75 },
-        { name: 'TypeScript', level: 72 },
+        { name: 'Java' },
+        { name: 'Python' },
+        { name: 'SQL' },
+        { name: 'JavaScript' },
+        { name: 'TypeScript' },
       ],
     },
     {
       category: 'Backend',
       items: [
-        { name: 'Spring Boot', level: 95 },
-        { name: 'Spring Cloud', level: 82 },
-        { name: 'Spring Security', level: 88 },
-        { name: 'Spring Data JPA', level: 90 },
-        { name: 'Cloud-managed environment variables', level: 80 },
-        { name: 'Spring configuration properties', level: 82 },
-        { name: 'Spring Boot application.properties', level: 85 },
-        { name: 'Hibernate', level: 88 },
-        { name: 'REST APIs', level: 95 },
-        { name: 'Microservices', level: 92 },
-        { name: 'JWT / OAuth2', level: 85 },
+        { name: 'Spring Boot' },
+        { name: 'Spring Cloud' },
+        { name: 'Spring Security' },
+        { name: 'Spring Data JPA' },
+        { name: 'Cloud-managed environment variables' },
+        { name: 'Spring configuration properties' },
+        { name: 'Spring Boot application.properties' },
+        { name: 'Hibernate' },
+        { name: 'REST APIs' },
+        { name: 'Microservices' },
+        { name: 'JWT / OAuth2' },
       ],
     },
     {
       category: 'Messaging & Data',
       items: [
-        { name: 'Apache Kafka', level: 88 },
-        { name: 'Redis', level: 85 },
-        { name: 'Aerospike', level: 82 },
-        { name: 'Elasticsearch', level: 82 },
-        { name: 'MySQL', level: 90 },
-        { name: 'PostgreSQL', level: 88 },
-        { name: 'SQL Server', level: 82 },
+        { name: 'Apache Kafka' },
+        { name: 'Redis' },
+        { name: 'Aerospike' },
+        { name: 'Elasticsearch' },
+        { name: 'MySQL' },
+        { name: 'PostgreSQL' },
+        { name: 'SQL Server' },
       ],
     },
     {
       category: 'Cloud & DevOps',
       items: [
-        { name: 'AWS ECS', level: 82 },
-        { name: 'AWS IAM', level: 82 },
-        { name: 'AWS EC2 / S3', level: 80 },
-        { name: 'GitHub Actions', level: 88 },
-        { name: 'Jenkins', level: 82 },
-        { name: 'Azure DevOps', level: 78 },
-        { name: 'Docker', level: 75 },
-        { name: 'SonarQube', level: 80 },
-        { name: 'NGINX', level: 78 },
-        { name: 'Kong', level: 82 },
-        { name: 'Grafana', level: 75 },
-        { name: 'Kibana', level: 82 },
-        { name: 'Micrometer', level: 84 },
+        { name: 'AWS ECS' },
+        { name: 'AWS IAM' },
+        { name: 'AWS EC2 / S3' },
+        { name: 'GitHub Actions' },
+        { name: 'Jenkins' },
+        { name: 'Azure DevOps' },
+        { name: 'Docker' },
+        { name: 'SonarQube' },
+        { name: 'NGINX' },
+        { name: 'Kong' },
+        { name: 'Grafana' },
+        { name: 'Kibana' },
+        { name: 'Micrometer' },
       ],
     },
     {
       category: 'Security & Privileged Access',
       items: [
-        { name: 'ARCON', level: 80 },
-        { name: 'PAM', level: 80 },
-        { name: 'Spring Security', level: 88 },
-        { name: 'OAuth2 / JWT', level: 85 },
+        { name: 'ARCON' },
+        { name: 'PAM' },
+        { name: 'Spring Security' },
+        { name: 'OAuth2 / JWT' },
       ],
     },
     {
       category: 'AI Engineering',
       items: [
-        { name: 'Spring AI', level: 85 },
-        { name: 'LangChain4j', level: 82 },
-        { name: 'RAG Pipelines', level: 88 },
-        { name: 'LLM Integration', level: 85 },
+        { name: 'Spring AI' },
+        { name: 'LangChain4j' },
+        { name: 'RAG Pipelines' },
+        { name: 'LLM Integration' },
       ],
     },
     {
       category: 'Frontend (Working Knowledge)',
       items: [
-        { name: 'React.js', level: 72 },
-        { name: 'TypeScript', level: 70 },
-        { name: 'Thymeleaf', level: 75 },
+        { name: 'React.js' },
+        { name: 'TypeScript' },
+        { name: 'Thymeleaf' },
       ],
     },
   ],
@@ -138,13 +140,9 @@ export const portfolio = {
       company: 'Quesscorp',
       role: 'Senior Software Engineer — Backend Developer',
       period: 'Nov 2026 – Present',
-      location: 'Airtel Payments Bank, Gurugram',
+      location: 'Delhi NCR, India',
       highlights: [
-        'Building secure backend services for Technical Onboarding and CKYC at the Airtel Payments Bank client location.',
-        'Developing Spring Boot 3 and 4 microservices for customer onboarding, verification, and CKYC workflows.',
-        'Using NGINX and Kong for API routing and gateway security, with AWS ECS and IAM for cloud deployment and access control.',
-        'Integrating Elasticsearch and Aerospike for search and low-latency data access, and monitoring services with Grafana, Kibana, and Micrometer.',
-        'Working with centralized logging, ARCON, and PAM controls to support secure enterprise operations.',
+        'Working on Java backend engineering with Spring Boot and microservice architectures.',
       ],
     },
     {
@@ -152,14 +150,7 @@ export const portfolio = {
       role: 'Software Engineer',
       period: 'Sep 2025 – 2026',
       location: 'Noida, India',
-      highlights: [
-        'Led Java 1.6 → Java 21 modernization of a 15-year-old enterprise codebase with zero production downtime.',
-        'Built high-throughput Spring Boot APIs for subscription, charging, and billing workflows serving 27M+ users.',
-        'Designed asynchronous event-processing pipelines using Kafka and Redis to absorb traffic spikes on billing events.',
-        'Implemented API security layer with Spring Security, JWT, rate limiting, bot detection, and Google reCAPTCHA.',
-        'Engineered CI/CD pipelines using GitHub Actions with zero-downtime deployments on AWS EC2.',
-        'Architected a RAG-based internal knowledge retrieval service using Spring AI and LangChain4j.',
-      ],
+      highlights: [],
     },
     {
       company: 'Career Break — Medical Recovery',
@@ -186,43 +177,30 @@ export const portfolio = {
   ],
   projects: [
     {
-      title: 'Technical Onboarding & CKYC Platform',
-      subtitle: 'Airtel Payments Bank · Quesscorp · Production',
+      title: 'Fintech Backend Services',
+      subtitle: 'Quesscorp · Client: Airtel Payment Bank',
       description:
-        'Secure fintech onboarding platform for Airtel Payments Bank Technical Onboarding and CKYC workflows. Built with Spring Boot 3 and 4 microservices, Kong and NGINX API infrastructure, Elasticsearch and Aerospike data integrations, AWS ECS and IAM deployment, and observability through Grafana, Kibana, Micrometer, and centralized logging.',
-      techStack: ['Java', 'Spring Boot 3/4', 'Microservices', 'Elasticsearch', 'Aerospike', 'NGINX', 'Kong', 'AWS ECS', 'AWS IAM', 'Grafana', 'Kibana', 'Micrometer', 'ARCON', 'PAM'],
-      features: [
-        'Customer Onboarding',
-        'CKYC Workflows',
-        'API Gateway Security',
-        'Low-latency Data Access',
-        'Centralized Logging',
-        'Cloud Deployment',
-      ],
+        'Java backend engineering for fintech services using Spring Boot and microservice patterns. Client-specific workflow and architecture details are intentionally omitted.',
+      techStack: ['Java', 'Spring Boot', 'Microservices'],
+      features: ['Java backend engineering', 'Spring Boot', 'Microservices'],
       gradient: 'from-primary to-cyan-500',
       links: { code: null, live: null },
     },
     {
-      title: 'High-Scale Subscription & Billing Platform',
-      subtitle: 'Paytm · Production',
+      title: 'Subscription & Billing Backend',
+      subtitle: 'Backend engineering',
       description:
-        'Distributed Spring Boot backend managing subscription lifecycle and multi-channel billing for 27M+ users across two telecom operators. Built with Kafka-driven async event processing, Redis for shared state, JWT-secured REST APIs, and zero-downtime deployments via GitHub Actions on AWS EC2.',
+        'Backend engineering experience across Java, Spring Boot, messaging, and distributed-system patterns. Client-specific details and unverified scale or impact claims are not included.',
       techStack: ['Java', 'Spring Boot', 'Kafka', 'Redis', 'MySQL', 'AWS', 'GitHub Actions'],
-      features: [
-        'Enterprise Billing',
-        'Subscription Management',
-        'Multi-channel Integration',
-        'Zero-downtime Deployments',
-        'JWT Security',
-      ],
+      features: ['Java', 'Spring Boot', 'Messaging', 'Distributed systems'],
       gradient: 'from-primary to-cyan-500',
       links: { code: null, live: null },
     },
     {
       title: 'Operational Incident Intelligence Service (RAG)',
-      subtitle: 'Paytm · Internal Production Tool',
+      subtitle: 'Backend engineering',
       description:
-        'Spring AI and LangChain4j-powered retrieval service built to accelerate incident response. End-to-end ingestion and retrieval pipelines over partner billing configurations, API contracts, and operational runbooks — reducing MTTR on billing-critical incidents.',
+        'Technical exploration of retrieval-augmented generation using Spring AI, LangChain4j, and vector search. No employer or client materials are described.',
       techStack: ['Spring AI', 'LangChain4j', 'Java', 'Spring Boot', 'Vector Store'],
       features: [
         'Document Ingestion',
@@ -289,14 +267,7 @@ export const portfolio = {
     'LangChain4j',
     'React',
   ],
-  testimonials: [
-    {
-      quote:
-        'A rare backend engineer who writes clean, performant code and ships reliably under production pressure. Our billing platform modernization was delivered with zero downtime.',
-      author: 'Engineering Lead',
-      role: 'Paytm',
-    },
-  ],
+  testimonials: [],
   navLinks: [
     { label: 'About', href: '#about' },
     { label: 'Skills', href: '#skills' },

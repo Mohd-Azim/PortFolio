@@ -1,4 +1,4 @@
-import { portfolio } from '../data/portfolio'
+import { getEmailComposeUrl, portfolio } from '../data/portfolio'
 
 export default function Footer() {
   const { personal, site, navLinks } = portfolio
@@ -73,7 +73,9 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href={`mailto:${personal.email}`}
+                  href={getEmailComposeUrl(personal.email)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hover:text-primary transition-colors"
                   aria-label={`Email Mohd Azim at ${personal.email}`}
                 >

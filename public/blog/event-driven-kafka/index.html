@@ -5,22 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <title>Architecting Event-Driven Systems with Apache Kafka | Mohd Azim</title>
-    <meta name="description" content="A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.">
+    <meta name="description" content="Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.">
     <link rel="canonical" href="https://mohdazim.vercel.app/blog/event-driven-kafka/">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://mohdazim.vercel.app/blog/event-driven-kafka/">
     <meta property="og:title" content="Architecting Event-Driven Systems with Apache Kafka">
-    <meta property="og:description" content="A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.">
+    <meta property="og:description" content="Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.">
     <meta property="og:site_name" content="Mohd Azim">
-    <meta property="og:image" content="https://mohdazim.vercel.app/og-image.svg">
+    <meta property="og:image" content="https://mohdazim.vercel.app/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="article:published_time" content="2026-06-20T00:00:00.000Z">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00.000Z">
     <meta property="article:author" content="https://mohdazim.vercel.app/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Architecting Event-Driven Systems with Apache Kafka">
-    <meta name="twitter:description" content="A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.">
-    <meta name="twitter:image" content="https://mohdazim.vercel.app/og-image.svg">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://mohdazim.vercel.app/blog/event-driven-kafka/","mainEntityOfPage":{"@type":"WebPage","@id":"https://mohdazim.vercel.app/blog/event-driven-kafka/"},"headline":"Architecting Event-Driven Systems with Apache Kafka","description":"A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.","datePublished":"2026-06-20T00:00:00.000Z","dateModified":"2026-06-20T00:00:00.000Z","author":{"@type":"Person","@id":"https://mohdazim.vercel.app/#person","name":"Mohd Azim","url":"https://mohdazim.vercel.app/"},"articleSection":"System Design","inLanguage":"en-IN"}</script>
+    <meta name="twitter:description" content="Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.">
+    <meta name="twitter:image" content="https://mohdazim.vercel.app/og-image.png">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://mohdazim.vercel.app/blog/event-driven-kafka/","mainEntityOfPage":{"@type":"WebPage","@id":"https://mohdazim.vercel.app/blog/event-driven-kafka/"},"headline":"Architecting Event-Driven Systems with Apache Kafka","description":"Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.","image":"https://mohdazim.vercel.app/og-image.png","datePublished":"2026-06-20T00:00:00.000Z","dateModified":"2026-12-22T00:00:00.000Z","author":{"@type":"Person","@id":"https://mohdazim.vercel.app/#person","name":"Mohd Azim","url":"https://mohdazim.vercel.app/","sameAs":["https://www.linkedin.com/in/mohd-azim-922373204","https://github.com/Mohd-Azim"]},"publisher":{"@id":"https://mohdazim.vercel.app/#person"},"articleSection":"System Design","inLanguage":"en-IN"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mohdazim.vercel.app/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://mohdazim.vercel.app/#blog"},{"@type":"ListItem","position":3,"name":"Architecting Event-Driven Systems with Apache Kafka","item":"https://mohdazim.vercel.app/blog/event-driven-kafka/"}]}]}</script>
+    <link rel="alternate" type="application/rss+xml" title="Mohd Azim — Backend Engineering Articles" href="https://mohdazim.vercel.app/rss.xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -53,6 +58,11 @@
       article p, article li { color: #1a1e25; }
       article li { margin-block: .5rem; }
       pre { overflow-x: auto; padding: 1rem; border: 1px solid #c9c1b4; border-radius: .25rem; background: #e8e2d7; color: #1a1e25; }
+      .table-wrap { overflow-x: auto; margin-block: 1rem; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th, td { padding: .65rem; border: 1px solid #c9c1b4; vertical-align: top; }
+      th { background: #e8e2d7; }
+      .version { color: #625e57; font-size: .9rem; }
       code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
       footer { border-top: 1px solid #c9c1b4; padding-block: 1.5rem 2rem; color: #494640; }
       footer a { text-decoration: none; }
@@ -91,13 +101,35 @@
         <header>
           <p class="eyebrow">System Design</p>
           <h1>Architecting Event-Driven Systems with Apache Kafka</h1>
-          <p class="excerpt">A deep dive into building decoupled, high-throughput backend services using Kafka event streams at Paytm scale.</p>
-          <p class="meta">By <a href="/">Mohd Azim</a> · <time datetime="2026-06-20">20 June 2026</time> · 8 min read</p>
+          <p class="excerpt">Learn how Kafka topics, partitions, consumer groups, retries, and idempotent handlers support event-driven Java services.</p>
+          <p class="meta">By <a href="/">Mohd Azim</a> · Published <time datetime="2026-06-20">20 June 2026</time> · Updated <time datetime="2026-12-22">22 December 2026</time> · 8 min read</p>
         </header>
-        <p>When designing high-throughput billing and subscription platforms serving 27M+ users, synchronous REST APIs often become performance bottlenecks. Upstream delays can snowball, leading to database lock starvation and service outages. This is where event-driven design with <strong>Apache Kafka</strong> excels.</p>
-<h2>Core Kafka Concepts:</h2>
-<ul><li><strong>Topics and Partitions</strong>: Topics are append-only commit logs split into multiple partitions. Partitions allow messages to be processed concurrently across separate consumers.</li><li><strong>Consumer Groups</strong>: Decorating services with <code>@KafkaListener</code> and placing them in a consumer group allows Kafka to balance partition ownership across active app instances, providing effortless horizontal scale.</li><li><strong>Idempotency &amp; Delivery Guarantees</strong>: Under traffic spikes, systems must ensure at-least-once delivery. Upstream microservices must use idempotent consumer logic (e.g., storing message IDs in a Redis cache) to prevent double-charging or duplicate deal bookings.</li></ul>
-<p>At Paytm, asynchronous event streams allowed us to publish payment events to Kafka immediately and process telecom charging flows in the background, absorbing major billing transaction spikes without impacting customer facing response times.</p>
+        <p class="answer">Event-driven systems use events to communicate state changes between services, with Kafka commonly acting as a durable event log. Producers publish records to topics; consumer groups process partitions independently. This reduces synchronous coupling, but introduces delivery retries, ordering boundaries, duplicate handling, schema evolution, and operational work that services must design for.</p>
+        <h2>How do Kafka topics and partitions work?</h2>
+<p>Topics are append-only logs split into partitions. A partition is the unit of parallelism and ordering: records with a common key are routed together, while a topic with multiple partitions does not have a single global order.</p>
+<h2>What does a consumer group do?</h2>
+<p>Consumers in one group divide partitions among themselves. Adding consumers can increase parallel processing only up to the number of assigned partitions; excess consumers remain idle.</p>
+<h2>How should consumers handle retries?</h2>
+<p>A consumer may see the same event again after a failure or offset replay. Make the business operation idempotent using a durable event identifier or a database uniqueness constraint. A cache alone can expire or be evicted, so it may not be sufficient for a financial side effect.</p>
+<h2>What is the outbox pattern?</h2>
+<p>When a database change and event publication must agree, write the domain change and an outbox record in the same local transaction. A separate publisher sends the outbox record to Kafka and marks delivery. This avoids publishing an event for a transaction that later rolls back, though consumers still need safe retry handling.</p>
+        <section aria-labelledby="example-heading"><h2 id="example-heading">Spring Kafka listener (inside a Spring Boot application)</h2><p class="version">Version target: Java 17+; Spring Boot 3.x with Spring for Apache Kafka</p><pre><code>import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OrderEventListener {
+    @KafkaListener(topics = &quot;orders&quot;, groupId = &quot;billing&quot;)
+    public void onMessage(String event) {
+        System.out.println(&quot;Received order event: &quot; + event);
+    }
+}</code></pre></section>
+        <section aria-labelledby="comparison-heading"><h2 id="comparison-heading">How do the options compare?</h2><div class="table-wrap"><table><thead><tr><th scope="col">Communication</th><th scope="col">Coupling</th><th scope="col">What to plan for</th></tr></thead><tbody><tr><td>Synchronous HTTP</td><td>Caller waits for the callee</td><td>Timeouts, retries, and availability coupling</td></tr><tr><td>Kafka event</td><td>Producer and consumer proceed independently</td><td>Duplicates, partition ordering, replay, and schema compatibility</td></tr></tbody></table></div></section>
+        <section aria-labelledby="faq-heading"><h2 id="faq-heading">Frequently asked questions</h2><section><h2>Does Kafka guarantee exactly-once business processing?</h2><p>Kafka has transactional and idempotent producer features, but end-to-end business effects also depend on consumer behavior and external systems. Design consumers to safely handle reprocessing.</p></section><section><h2>Are Kafka messages ordered?</h2><p>Ordering is guaranteed within a partition, not across every partition in a topic. Use a stable key when related events need partition-local ordering.</p></section></section>
+        <section aria-labelledby="references-heading"><h2 id="references-heading">Official references</h2><ul><li><a href="https://kafka.apache.org/documentation/" rel="noopener noreferrer">Apache Kafka: Documentation</a></li>
+<li><a href="https://docs.spring.io/spring-kafka/reference/" rel="noopener noreferrer">Spring for Apache Kafka: Reference</a></li></ul></section>
+        <nav aria-labelledby="related-heading"><h2 id="related-heading">Related articles</h2><ul><li><a href="/blog/spring-boot-fintech-idempotency/">Spring Boot 3 Fintech: Idempotent Payment APIs</a></li>
+<li><a href="/blog/saga-distributed-transactions/">Implementing SAGA Pattern for Distributed Transaction Management</a></li>
+<li><a href="/blog/redis-caching-strategies/">Distributed Caching Strategies: Redis vs. Database Queries</a></li></ul></nav>
       </article>
     </main>
     <footer>
